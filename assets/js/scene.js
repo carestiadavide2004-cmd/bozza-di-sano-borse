@@ -589,6 +589,10 @@
       const ini = -par.h;                                       // sul telefono il filo scende anche accanto al testo
       pC[0] = P(xFine, ini);
       pC.push(P(W - 8, ini * .5), P(W - 14, 0));
+    } else if (nascita.classList.contains('nascita--lunga')) {
+      const ini = -assoluto($('.nascita-parole')).h;           // computer, testo lungo sotto l'animazione: il filo gli scende accanto
+      pC[0] = P(xFine, ini);
+      pC.push(P(xFine + 10, ini * .5), P(xFine, 0));
     }
     const carte = $$('.carta:not([hidden])').map(assoluto);
     const righe = [];
@@ -669,7 +673,7 @@
       nascitaFinita();
     };
     ferma();
-    window.SCENA = { filo: ferma };
+    window.SCENA = { filo: ferma, rifai: ferma };
     document.addEventListener('sito:dati', () => { if (firma() !== firmaOra) { preparaPosti(); ferma(); } });
     if (document.fonts) document.fonts.ready.then(ferma);
     addEventListener('load', ferma);
@@ -738,7 +742,8 @@
   /* dove porta il pulsante "Scopri le borse": la prima borsa ferma al centro */
   window.SCENA = {
     primaBorsa: () => stScena.start + (stScena.end - stScena.start) * ((.46 - tS) / (tE() - tS)),
-    filo: () => { costruisciFili(); segFilo.rifai(); segNascita.rifai(); }      // dopo un filtro del catalogo
+    filo: () => { costruisciFili(); segFilo.rifai(); segNascita.rifai(); },     // dopo un filtro del catalogo
+    rifai: () => rifai()                                                        // dopo i testi del pannello
   };
 
   const rifai = () => {

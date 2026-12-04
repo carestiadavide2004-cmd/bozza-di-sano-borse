@@ -100,7 +100,7 @@
     const testi = impostazioni.find(d => d.id === 'testi');
     if (testi) {
       S.testiFirestore = {};
-      for (const [k, v] of Object.entries(testi)) if (k !== 'id' && typeof v === 'string') S.testiFirestore[k] = v.replace(/[<>]/g, '').slice(0, 500);
+      for (const [k, v] of Object.entries(testi)) if (k !== 'id' && typeof v === 'string') S.testiFirestore[k] = v.replace(/[<>]/g, '').slice(0, 3000);
     }
     const docs = righe.filter(r => r.document).map(r => documento(r.document))
       .filter(d => d.nome && Array.isArray(d.foto) && d.foto.length && d.miniatura).sort(ordina('ordine'));

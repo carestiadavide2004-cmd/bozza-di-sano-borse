@@ -365,6 +365,7 @@ fBorsa.addEventListener('submit', async e => {
   const prezzo = leggiPrezzo(fBorsa.prezzo.value);
   if (!M.foto.length) { errModulo.textContent = 'Aggiungi almeno una foto.'; return; }
   if (!nome) { errModulo.textContent = 'Scrivi il nome della borsa.'; fBorsa.nome.focus({ preventScroll: true }); return; }
+  if (fBorsa.descrizione.value.trim().length > 3000) { errModulo.textContent = 'La descrizione è troppo lunga: il massimo è 3000 caratteri.'; return; }
   const statoTesto = fBorsa.statoTesto.value.trim().replace(/\s+/g, ' ').slice(0, 30);
   if (fBorsa.stato.value === 'altro' && !statoTesto) { errModulo.textContent = 'Scrivi lo stato nel campo «Il tuo stato», oppure scegline uno dei pulsanti.'; fBorsa.statoTesto.focus({ preventScroll: true }); return; }
   if (Number.isNaN(prezzo)) { errModulo.textContent = 'Il prezzo va scritto solo con numeri, per esempio 45 oppure 45,50.'; return; }

@@ -18,7 +18,7 @@ L'ID è il nome in minuscolo con i trattini (es. `borsa-ocra-frange`). Compare n
 | `nome` | testo (1–80) | Nome della borsa, sul cartellino e nel messaggio WhatsApp |
 | `tipo` | ID di un documento di `tipi` | Il tipo (filtro del catalogo). Il tipo deve esistere |
 | `colore` | testo (0–40) | Es. "Bordeaux". Vuoto = non compare |
-| `descrizione` | testo (0–400) | Facoltativa. **Una riga per dettaglio**: il sito la mostra come elenco |
+| `descrizione` | testo (0–3000) | Facoltativa. **Una riga per dettaglio**: il sito la mostra come elenco |
 | `prezzo` | numero (0–100000) o `null` | Euro. **`null` = "Prezzo su richiesta"** |
 | `stato` | `"disponibile"` · `"pezzo-unico"` · `"venduta"` · `"su-ordinazione"` · `"altro"` | Etichetta sulla foto. Una borsa venduta resta visibile e non mostra il prezzo |
 | `statoTesto` | testo (1–30) | Solo con `stato: "altro"` (obbligatorio): lo stato scritto a mano, es. "Edizione Natale". Il sito lo mostra come gli altri stati. Con gli altri stati il pannello lo cancella |
@@ -72,20 +72,28 @@ Tutti i campi sono facoltativi. **Vuoto = il sito usa il testo originale** di `c
 Solo testo semplice: le regole rifiutano `<` e `>`, il pannello toglie anche gli a capo, il sito scrive con `textContent`.
 Il nome del sito e i testi dell'apertura non sono qui: restano nel codice.
 
-| Campo | Max | Dove si vede |
+Nessun limite per l'impaginazione: il sito si adatta ai testi lunghi. Resta solo un **tetto tecnico**,
+per la sicurezza del database: **150 caratteri** per i titoli, **3000** per i testi.
+
+| Campo | Tetto | Dove si vede |
 |---|---|---|
-| `scenaTitolo`, `scenaCorsivo` | 12, 16 | Borse in scena: titolo e la sua parte in corsivo (sul telefono stanno su una riga) |
-| `nascitaRiga1`, `nascitaRiga2` | 16, 16 | Dal gomitolo alla borsa: le due righe del titolo |
-| `descrizione` | 420 | Dal gomitolo alla borsa: la descrizione della cliente |
-| `catalogoTitolo`, `catalogoTesto` | 18, 100 | Catalogo: titolo e frase sotto |
-| `chiusuraTitolo`, `chiusuraCorsivo` | 28, 24 | Chiusura: titolo e parte in corsivo |
-| `chiusuraTesto` | 160 | Chiusura: frase sotto il titolo (vuota = non compare) |
+| `scenaTitolo`, `scenaCorsivo` | 150 | Borse in scena: titolo e la sua parte in corsivo |
+| `nascitaRiga1`, `nascitaRiga2` | 150 | Dal gomitolo alla borsa: le due righe del titolo |
+| `descrizione` | 3000 | Dal gomitolo alla borsa: la descrizione della cliente |
+| `catalogoTitolo` | 150 | Catalogo: titolo |
+| `catalogoTesto` | 3000 | Catalogo: testo sotto il titolo |
+| `chiusuraTitolo`, `chiusuraCorsivo` | 150 | Chiusura: titolo e parte in corsivo |
+| `chiusuraTesto` | 3000 | Chiusura: testo sotto il titolo (vuoto = non compare) |
 | `modificata` | data | Facoltativa |
 
-I limiti sono in tre posti, da tenere uguali: `firestore.rules`, `admin/testi.js` e le prove
-(`_strumenti/prove/regole.test.mjs`, `prova-testi.mjs`). Sono stati provati con testi lunghi al massimo a 390 e 1440 px.
-Come rete di sicurezza, se una parola lunga non entra nella riga il sito rimpicciolisce un poco quel titolo
-(`adattaTitoli` in `assets/js/main.js`, elementi con `data-adatta`).
+Il tetto è in tre posti, da tenere uguali: `firestore.rules`, `admin/testi.js` e le prove
+(`_strumenti/prove/regole.test.mjs`, `prova-testi.mjs`).
+
+Come si adatta il sito (`adattaTitoli` in `assets/js/main.js`, elementi con `data-adatta`):
+- un titolo lungo prima si rimpicciolisce un poco (fino al 75%), poi va a capo;
+- nella scena e nel gomitolo il titolo più alto sposta in giù le borse e il disegno (`--extra-titolo`);
+- al computer, se la descrizione del gomitolo non entra nello schermo agganciato, va sotto l'animazione
+  (classe `nascita--lunga`) e la pagina scorre normalmente. Sul telefono è già sotto.
 
 ## Il limite delle 1000 espressioni
 

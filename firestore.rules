@@ -103,7 +103,7 @@ service cloud.firestore {
         // il tipo deve esistere (anche se creato nella stessa operazione)
         && isId(b.tipo) && existsAfter(/databases/$(database)/documents/tipi/$(b.tipo))
         && isText(b.colore, 0, 40)
-        && isText(b.descrizione, 0, 400)
+        && isText(b.descrizione, 0, 3000)          // tetto tecnico, non un limite per l'impaginazione
         // prezzo in euro, oppure null = "Prezzo su richiesta"
         && (b.prezzo == null || (b.prezzo is number && b.prezzo >= 0 && b.prezzo <= 100000))
         && b.stato in ["disponibile", "pezzo-unico", "venduta", "su-ordinazione", "altro"]
@@ -210,18 +210,19 @@ service cloud.firestore {
 
     // ---------- IMPOSTAZIONI: testi delle sezioni ----------
     // Solo testo semplice: niente < e > (quindi niente HTML). Vuoto = il sito usa il testo di config.js.
-    // I limiti sono gli stessi di admin/testi.js: scelti per non rompere l'impaginazione sul telefono.
+    // Le lunghezze sono solo un tetto tecnico per il database (150 i titoli, 3000 i testi):
+    // l'impaginazione del sito si adatta da sola ai testi lunghi.
     match /impostazioni/testi {
       allow read: if true;
       allow create, update: if isOwner()
         && request.resource.data.keys().hasOnly(["scenaTitolo", "scenaCorsivo", "nascitaRiga1", "nascitaRiga2", "descrizione",
                                                  "catalogoTitolo", "catalogoTesto", "chiusuraTitolo", "chiusuraCorsivo",
                                                  "chiusuraTesto", "modificata"])
-        && isTesto("scenaTitolo", 12) && isTesto("scenaCorsivo", 16)
-        && isTesto("nascitaRiga1", 16) && isTesto("nascitaRiga2", 16)
-        && isTesto("descrizione", 420)
-        && isTesto("catalogoTitolo", 18) && isTesto("catalogoTesto", 100)
-        && isTesto("chiusuraTitolo", 28) && isTesto("chiusuraCorsivo", 24) && isTesto("chiusuraTesto", 160)
+        && isTesto("scenaTitolo", 150) && isTesto("scenaCorsivo", 150)
+        && isTesto("nascitaRiga1", 150) && isTesto("nascitaRiga2", 150)
+        && isTesto("descrizione", 3000)
+        && isTesto("catalogoTitolo", 150) && isTesto("catalogoTesto", 3000)
+        && isTesto("chiusuraTitolo", 150) && isTesto("chiusuraCorsivo", 150) && isTesto("chiusuraTesto", 3000)
         && isOptTime(request.resource.data, "modificata");
       allow delete: if false;
     }

@@ -109,3 +109,10 @@ il ricciolo del filo (ora si incrocia come un filo vero), la foto dell'apertura 
 - Limiti scelti provando testi realistici lunghi al massimo a 390 e 1440 px. Rete di sicurezza: `adattaTitoli` rimpicciolisce un titolo solo se una riga non entra (con i testi originali non cambia niente). Il titolo della scena sul telefono lascia libero lo spazio del pulsante menu (`right: 72px`).
 - Sicurezza: solo `textContent` sul sito, regole che rifiutano `<` e `>`, il pannello toglie `<`, `>` e gli a capo.
 - `leggiConfig` spostato in `admin/config-sito.js` (lo usano importa.js e testi.js).
+
+## Testi senza limiti (4/12/2026)
+- Tolti i limiti per l'impaginazione. Resta un tetto tecnico per il database: 150 caratteri i titoli, 3000 i testi e le descrizioni.
+- Titoli: prima si rimpiccioliscono fino al 75%, poi vanno a capo. Solo nei casi estremi (una parola che non entra, o un titolo che occuperebbe mezza sezione) scendono fino al 45%.
+- Scena e gomitolo: il titolo più alto sposta borse e disegno (`--extra-titolo`), che diventano un po' più piccoli.
+- Gomitolo al computer: se la descrizione non entra nello schermo agganciato va sotto l'animazione e la pagina scorre normalmente (`nascita--lunga`). Il filo rosso le scende accanto.
+- Con i testi originali non cambia niente (provato).

@@ -69,3 +69,9 @@ Prove fatte (tutte sull'emulatore, utenti finti): 10 prove delle regole, prova c
 - [x] Sito: testi da Firestore insieme ai contatti, ripiego su config.js, solo testo
 - [x] Regole `impostazioni/testi` (18 prove sull'emulatore). **Da ripubblicare a mano.**
 - [x] Prova `prova-testi.mjs`: pannello a 390, sito a 390 e 1440 con ogni testo al massimo
+
+## Settima richiesta: testi senza limiti — fatto
+- [x] Pannello: niente contatore e niente taglio, nei Testi e nella descrizione delle borse
+- [x] Regole: solo il tetto tecnico (150 titoli, 3000 testi e descrizioni), 19 prove sull'emulatore. **Da ripubblicare a mano.**
+- [x] Sito: titoli che vanno a capo o si rimpiccioliscono, borse e disegno che si spostano, descrizione lunga sotto l'animazione al computer
+- [x] Prova `prova-testi.mjs`: testo della cliente, 1500 caratteri, titoli da 150, a 390 e 1440 px

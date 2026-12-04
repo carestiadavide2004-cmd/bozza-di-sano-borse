@@ -61,9 +61,7 @@ small { font-size: .875rem; }
 .testi-campi { display: grid; gap: 18px; }
 .testi-campi .sottotitolo { margin-top: 22px; margin-bottom: -10px; }
 .testi-campi .sottotitolo:first-child { margin-top: 0; }
-.campo-piede { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: -2px; }
-.conta-caratteri { font-size: .9375rem; color: var(--cacao-chiaro); font-variant-numeric: tabular-nums; }
-.conta-caratteri--pieno { color: var(--bordeaux); font-weight: 600; }
+.campo-piede { display: flex; justify-content: flex-end; margin-top: -2px; }
 
 /* ---------- campi (almeno 16px: su iPhone niente zoom) ---------- */
 .campo { display: grid; gap: 6px; }

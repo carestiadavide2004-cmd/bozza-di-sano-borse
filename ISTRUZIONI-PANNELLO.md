@@ -74,7 +74,7 @@ Un tipo si può eliminare solo se nessuna borsa lo usa.
 
 Nella scheda **Testi** cambi i titoli e i testi delle sezioni: Borse in scena, Dal gomitolo alla borsa (con la tua descrizione), Catalogo e Chiusura.
 
-1. Scrivi nel campo. Sotto vedi quanti caratteri hai usato, per esempio «12 / 18»: oltre il limite non si può scrivere, così sul telefono il sito resta in ordine.
+1. Scrivi nel campo, anche un testo lungo: il sito si adatta da solo. I titoli lunghi vanno a capo o diventano un po' più piccoli.
 2. Tocca **Salva i testi**. Sul sito li vedi la prossima volta che apri la pagina.
 
 Per tornare al testo di prima, tocca **Ripristina il testo originale** sotto il campo, poi **Salva i testi**.

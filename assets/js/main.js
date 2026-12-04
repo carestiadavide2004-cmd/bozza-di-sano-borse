@@ -65,25 +65,48 @@
     });
     return cambiati;
   };
-  /* rete di sicurezza: se una parola non entra nella riga (o il titolo della scena va a capo sul telefono),
-     il titolo si rimpicciolisce un poco invece di uscire dallo schermo */
-  const adattaTitoli = () => $$('[data-adatta]').forEach(el => {
-    el.style.fontSize = '';
-    let fs = parseFloat(getComputedStyle(el).fontSize);
-    const minimo = fs * .55;
-    const em = el.querySelector('em');
-    const righe = el.classList.contains('titolo-scena') ? (em && getComputedStyle(em).display === 'block' ? 2 : 1) : 0;
-    const troppo = () => el.scrollWidth > el.clientWidth + 1 ||
-      (righe > 0 && el.offsetHeight > righe * (parseFloat(getComputedStyle(el).lineHeight) || fs * 1.2) * 1.3);
-    while (troppo() && fs > minimo) { fs *= .94; el.style.fontSize = fs.toFixed(1) + 'px'; }
-  });
+  /* Titoli lunghi: prima si rimpiccioliscono un poco (fino al 75%), poi vanno a capo.
+     data-adatta="righe": titoli dentro le sezioni agganciate (scena, gomitolo), che hanno uno spazio fisso;
+     data-adatta="N": titoli normali, al massimo N righe prima di rimpicciolirsi.
+     --extra-titolo = quanto il titolo e' piu' alto del previsto: il CSS sposta borse e disegno di tanto. */
+  const adattaTitoli = () => {
+    $$('[data-adatta]').forEach(el => {
+      el.style.fontSize = '';
+      const fs0 = parseFloat(getComputedStyle(el).fontSize);
+      let fs = fs0;
+      const modo = el.dataset.adatta;
+      const suUnaRiga = () => { el.style.whiteSpace = 'nowrap'; const a = el.offsetHeight; el.style.whiteSpace = ''; return a; };
+      const lh = () => parseFloat(getComputedStyle(el).lineHeight) || fs * 1.2;
+      const largo = () => el.scrollWidth > el.clientWidth + 1;                      // una parola non entra
+      const aCapo = () => (modo === 'righe' ? el.offsetHeight > suUnaRiga() + 2 : el.offsetHeight > Number(modo) * lh() + 2);
+      const enorme = () => modo === 'righe' && el.offsetHeight > innerHeight * .4;   // occuperebbe mezza sezione
+      while (fs > fs0 * .45 && (largo() || enorme() || (fs > fs0 * .75 && aCapo()))) {
+        fs *= .95;
+        el.style.fontSize = fs.toFixed(1) + 'px';
+      }
+      if (modo === 'righe') {
+        const extra = Math.max(0, el.offsetHeight - suUnaRiga());
+        el.closest('.palco, [data-nascita]').style.setProperty('--extra-titolo', extra.toFixed(0) + 'px');
+      }
+    });
+    /* computer: se la descrizione del gomitolo non entra nello schermo agganciato, va sotto l'animazione */
+    const nascita = $('[data-nascita]');
+    if (nascita) {
+      nascita.classList.remove('nascita--lunga');
+      if (matchMedia('(min-width: 900px)').matches) {
+        const parole = $('.nascita-parole', nascita), d = $('[data-testo="descrizione"]', nascita);
+        if (d.getBoundingClientRect().bottom - parole.getBoundingClientRect().top > parole.clientHeight - 32) nascita.classList.add('nascita--lunga');
+      }
+    }
+  };
   scriviTesti();
   adattaTitoli();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(adattaTitoli);
   document.addEventListener('sito:testi', () => {
     if (!scriviTesti()) return;
     adattaTitoli();
-    if (window.ScrollTrigger) ScrollTrigger.refresh();
+    if (window.SCENA && window.SCENA.rifai) window.SCENA.rifai();          // misure, fili e punti di aggancio
+    else if (window.ScrollTrigger) ScrollTrigger.refresh();
   });
 
   const h1 = $('[data-nome-grande]');

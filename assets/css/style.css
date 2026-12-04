@@ -300,9 +300,9 @@ h1 .riga--corsiva { font-style: italic; color: var(--bordeaux); margin-left: .52
   /* la borsa resta tra il titolo e il nome, con lo spazio per le didascalie sopra e sotto (telefoni bassi) */
   --alta: max(100svh, 540px);
   --tf: clamp(1.5rem, 7.6vw, 3rem);                                         /* titolo */
-  --tb: calc(env(safe-area-inset-top, 0px) + 26px + var(--tf));            /* fine del titolo */
+  --tb: calc(env(safe-area-inset-top, 0px) + 26px + var(--tf) + var(--extra-titolo, 0px));   /* fine del titolo (piu' giu' se va a capo) */
   --nt: calc(var(--alta) - var(--sotto) - 60px - 2.2 * clamp(1.7rem, 6.8vw, 2.6rem));   /* inizio del nome */
-  --hb: min(46svh, (var(--nt) - var(--tb) - 50px) / 1.2);
+  --hb: max(16svh, min(46svh, (var(--nt) - var(--tb) - 50px) / 1.2));
   --pav: clamp(var(--tb) + 36px + 1.14 * var(--hb), 64%, var(--nt) - .14 * var(--hb) - 26px);
   background: var(--grana), linear-gradient(#E3DACB, #EDE5D8 22%, #EADFCF 60%, #DDCEB6 74%, #E2D5C0 100%);
 }
@@ -350,8 +350,8 @@ h1 .riga--corsiva { font-style: italic; color: var(--bordeaux); margin-left: .52
 
 @media (min-width: 900px) {
   /* su computer le borse entrano da sinistra: la loro cima resta sotto il titolo (che finisce a 112px + 2 righe) */
-  .palco { --tf: clamp(2.4rem, 3.6vw, 3.6rem); --pav: 74%; --lb: min(40vw, 640px); --hb: min(54svh, 74svh - 136px - 2 * var(--tf)); --sposta: 2.4vw; }
-  .titolo-scena { left: calc(var(--filo-x) + 64px); top: 112px; right: auto; }
+  .palco { --tf: clamp(2.4rem, 3.6vw, 3.6rem); --pav: 74%; --lb: min(40vw, 640px); --hb: max(20svh, min(54svh, 74svh - 136px - 2 * var(--tf) - var(--extra-titolo, 0px))); --sposta: 2.4vw; }
+  .titolo-scena { left: calc(var(--filo-x) + 64px); top: 112px; right: auto; max-width: 44vw; }
   .titolo-scena em { display: block; }
   .corpo { perspective: 1500px; }
   .nota { font-size: clamp(1.35rem, 1.75vw, 1.8rem); white-space: nowrap; }
@@ -370,9 +370,11 @@ h1 .riga--corsiva { font-style: italic; color: var(--bordeaux); margin-left: .52
 .nascita-palco { position: sticky; top: 0; height: 100svh; min-height: 540px; overflow: clip; isolation: isolate; }
 .filo-posto[data-filo^="nascita"] { z-index: 0; }
 .disegno {
-  position: absolute; z-index: 1; --lato: min(100vw - 104px, 48svh);
+  position: absolute; z-index: 1;
+  --libero: calc(100svh - var(--sotto) - 4svh - var(--fs) * 1.9 - var(--extra-titolo, 0px));   /* spazio sopra il titolo */
+  --lato: min(100vw - 104px, 48svh, (var(--libero) - 120px) * 1.14);
   width: var(--lato); aspect-ratio: 644 / 563; left: calc(50% - var(--lato) / 2 - 9px);
-  top: calc((100svh - var(--sotto) - 4svh - var(--fs) * 1.9 + 104px) / 2); transform: translateY(-50%);
+  top: calc((var(--libero) + 104px) / 2); transform: translateY(-50%);
 }
 .fatta { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; will-change: clip-path; }
 .js .fatta { clip-path: inset(100% 0 0 0); }
@@ -399,8 +401,8 @@ html:not(.js) .gomitolo, html:not(.js) .gomitolo-ombra { display: none; }
   position: absolute; z-index: 2; left: var(--m); right: var(--m); bottom: calc(var(--sotto) + 4svh);
   font-size: var(--fs); line-height: .92; letter-spacing: -.03em;
 }
-.titolo-nascita span { display: block; width: max-content; padding-right: .1em; }
-.titolo-nascita span:nth-child(2) { margin-left: .9em; font-style: italic; color: var(--bordeaux); }
+.titolo-nascita span { display: block; width: max-content; max-width: 100%; padding-right: .1em; }
+.titolo-nascita span:nth-child(2) { margin-left: .9em; max-width: calc(100% - .9em); font-style: italic; color: var(--bordeaux); }
 .nascita-parole { position: relative; padding: 12px calc(var(--m) + 12px) 96px var(--m); }
 .nascita-parole .cucitura { width: 90px; margin-bottom: 26px; }
 .descrizione { font: 400 1.34rem/1.5 var(--serif); max-width: 34em; text-wrap: pretty; }
@@ -413,8 +415,13 @@ html:not(.js) .gomitolo, html:not(.js) .gomitolo-ombra { display: none; }
   .titolo-nascita span:nth-child(2) { margin-left: .5em; }
   .nascita-parole { position: sticky; top: 0; height: 100svh; align-self: start; padding: 0; pointer-events: none; }
   .nascita-parole > * { position: absolute; left: calc(var(--m) + 56px + min(40vw, 76svh) + 9vw); right: var(--m); }
-  .nascita-parole .cucitura { top: calc(20svh + var(--fs) * 1.84 + 40px); margin: 0; }
-  .nascita-parole .descrizione { top: calc(20svh + var(--fs) * 1.84 + 66px); font-size: clamp(1.02rem, 1.22vw, 1.25rem); line-height: 1.5; max-width: 30em; }
+  .nascita-parole .cucitura { top: calc(20svh + var(--fs) * 1.84 + var(--extra-titolo, 0px) + 40px); margin: 0; }
+  .nascita-parole .descrizione { top: calc(20svh + var(--fs) * 1.84 + var(--extra-titolo, 0px) + 66px); font-size: clamp(1.02rem, 1.22vw, 1.25rem); line-height: 1.5; max-width: 30em; }
+  /* testo troppo lungo per lo schermo agganciato: va sotto l'animazione e la pagina scorre normalmente */
+  .nascita--lunga .nascita-parole { grid-area: 2 / 1; position: relative; height: auto; padding: 48px var(--m) 120px calc(var(--m) + 56px); pointer-events: auto; }
+  .nascita--lunga .nascita-parole > * { position: static; }
+  .nascita--lunga .nascita-parole .cucitura { margin-bottom: 26px; }
+  .nascita--lunga .nascita-parole .descrizione { max-width: 40em; }
 }
 
 /* =========================================================

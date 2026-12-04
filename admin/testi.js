@@ -1,28 +1,30 @@
 /* =========================================================
    testi.js – scheda «Testi»: titoli e testi delle sezioni sotto l'apertura.
    Si salvano in impostazioni/testi. Un campo vuoto = il sito usa il testo originale di config.js.
-   I limiti di caratteri sono gli stessi di firestore.rules: se ne cambi uno, cambialo anche lì.
+   Nessun limite per l'impaginazione: il sito si adatta ai testi lunghi.
+   Resta solo il tetto tecnico del database (come firestore.rules): 150 caratteri i titoli, 3000 i testi.
    Il nome del sito e i testi dell'apertura restano nel codice.
    ========================================================= */
 import { leggiConfig } from './config-sito.js';
 
 export const CAMPI_TESTI = [
   { gruppo: 'Borse in scena', nota: 'Il titolo sopra le borse che entrano una alla volta.' },
-  { k: 'scenaTitolo', etichetta: 'Titolo', max: 12 },
-  { k: 'scenaCorsivo', etichetta: 'Titolo, parte in corsivo', max: 16 },
+  { k: 'scenaTitolo', etichetta: 'Titolo' },
+  { k: 'scenaCorsivo', etichetta: 'Titolo, parte in corsivo' },
   { gruppo: 'Dal gomitolo alla borsa', nota: 'La sezione con il gomitolo che diventa una borsa.' },
-  { k: 'nascitaRiga1', etichetta: 'Titolo, prima riga', max: 16 },
-  { k: 'nascitaRiga2', etichetta: 'Titolo, seconda riga (in corsivo)', max: 16 },
-  { k: 'descrizione', etichetta: 'La tua descrizione', max: 420, righe: 8 },
+  { k: 'nascitaRiga1', etichetta: 'Titolo, prima riga' },
+  { k: 'nascitaRiga2', etichetta: 'Titolo, seconda riga (in corsivo)' },
+  { k: 'descrizione', etichetta: 'La tua descrizione', righe: 8 },
   { gruppo: 'Catalogo' },
-  { k: 'catalogoTitolo', etichetta: 'Titolo', max: 18 },
-  { k: 'catalogoTesto', etichetta: 'Testo sotto il titolo', max: 100, righe: 3 },
+  { k: 'catalogoTitolo', etichetta: 'Titolo' },
+  { k: 'catalogoTesto', etichetta: 'Testo sotto il titolo', righe: 3 },
   { gruppo: 'Chiusura', nota: 'In fondo alla pagina, sopra il pulsante WhatsApp.' },
-  { k: 'chiusuraTitolo', etichetta: 'Titolo', max: 28 },
-  { k: 'chiusuraCorsivo', etichetta: 'Titolo, parte in corsivo', max: 24 },
-  { k: 'chiusuraTesto', etichetta: 'Testo sotto il titolo', max: 160, righe: 4, facoltativo: true }
+  { k: 'chiusuraTitolo', etichetta: 'Titolo' },
+  { k: 'chiusuraCorsivo', etichetta: 'Titolo, parte in corsivo' },
+  { k: 'chiusuraTesto', etichetta: 'Testo sotto il titolo', righe: 4, facoltativo: true }
 ];
 const CAMPI = CAMPI_TESTI.filter(c => c.k);
+const tetto = c => (c.righe ? 3000 : 150);           // solo per la sicurezza del database
 
 /* solo testo semplice: niente < e >, niente a capo, spazi in fila ridotti a uno */
 export const pulisci = v => String(v || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
@@ -39,9 +41,8 @@ export function preparaTesti({ h, form, errore, db, rif, writeBatch, serverTimes
       if (c.nota) corpo.append(h('p', { class: 'tenue' }, c.nota));
       continue;
     }
-    const attr = { name: c.k, maxlength: String(c.max), autocomplete: 'off', spellcheck: 'true' };
+    const attr = { name: c.k, autocomplete: 'off', spellcheck: 'true' };
     const input = c.righe ? h('textarea', { ...attr, rows: String(c.righe) }) : h('input', { ...attr, type: 'text' });
-    const conta = h('span', { class: 'conta-caratteri', 'aria-live': 'polite' });
     const ripristina = h('button', { type: 'button', class: 'link link--piccolo' }, 'Ripristina il testo originale');
     ripristina.addEventListener('click', () => {
       input.value = originali ? originali[c.k] : '';
@@ -55,16 +56,13 @@ export function preparaTesti({ h, form, errore, db, rif, writeBatch, serverTimes
     });
     corpo.append(h('div', { class: 'campo-testo' },
       h('label', { class: 'campo' }, h('span', {}, c.etichetta, c.facoltativo ? h('small', {}, ' facoltativo') : null), input),
-      h('div', { class: 'campo-piede' }, conta, ripristina)));
-    campo[c.k] = { input, conta, ripristina, c };
+      h('div', { class: 'campo-piede' }, ripristina)));
+    campo[c.k] = { input, ripristina, c };
   }
 
-  /* contatore e pulsante «Ripristina» */
+  /* il pulsante «Ripristina» si accende solo se il testo e' diverso dall'originale */
   function aggiorna(k) {
-    const { input, conta, ripristina, c } = campo[k];
-    const n = input.value.length;
-    conta.textContent = `${n} / ${c.max}`;
-    conta.classList.toggle('conta-caratteri--pieno', n >= c.max);
+    const { input, ripristina } = campo[k];
     ripristina.disabled = !originali || pulisci(input.value) === originali[k];
   }
 
@@ -91,7 +89,12 @@ export function preparaTesti({ h, form, errore, db, rif, writeBatch, serverTimes
     /* salvo solo i testi cambiati: uguale all'originale (o vuoto) = "" e il sito usa config.js */
     const dati = {};
     for (const k in campo) {
-      const v = pulisci(campo[k].input.value).slice(0, campo[k].c.max);
+      const v = pulisci(campo[k].input.value), c = campo[k].c;
+      if (v.length > tetto(c)) {                         // succede solo incollando testi enormi
+        errore.textContent = `«${c.etichetta}» è troppo lungo: il massimo è ${tetto(c)} caratteri (ora sono ${v.length}).`;
+        campo[k].input.focus({ preventScroll: true });
+        return;
+      }
       dati[k] = v === originali[k] ? '' : v;
     }
     const bottone = form.querySelector('[type="submit"]');
