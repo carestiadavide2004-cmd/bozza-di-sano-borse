@@ -1,3 +1,7 @@
 Firebase JS SDK 13.4.0 (firebase-app.js, firebase-auth.js, firebase-firestore.js)
 Copyright Google LLC – Apache License 2.0 – https://github.com/firebase/firebase-js-sdk
 Copiati da gstatic.com: l'unica modifica è l'indirizzo di firebase-app.js, ora locale (./firebase-app.js).
+
+Codificatore WebP (webp/webp_enc.js, webp/webp_enc.wasm) da @jsquash/webp 1.5.0
+Apache License 2.0 – https://github.com/jamsinclair/jSquash – contiene libwebp (licenza BSD, Google).
+Si usa solo se il browser non sa salvare da solo le foto in WebP (alcuni iPhone).

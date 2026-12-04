@@ -78,3 +78,9 @@ il ricciolo del filo (ora si incrocia come un filo vero), la foto dell'apertura 
 - Le prove delle regole stanno in `_strumenti/prove/regole.test.mjs` e girano sull'emulatore con un progetto finto (`demo-di-sano-borse`): nessun dato vero viene toccato.
 - Il prezzo si salva come numero (o vuoto = "Prezzo su richiesta"): così il sito lo scrive sempre nello stesso modo ("45 €").
 - Il tipo di una borsa è l'ID del tipo, non il nome: se la cliente rinomina "Clutch", le borse restano collegate.
+- Scontorno nel browser: modello IS-Net "isnet-general-use" (Apache 2.0) con ONNX Runtime Web (MIT). Provati anche BiRefNet lite (MIT) e U2-Netp: BiRefNet tiene fiori e vasi e su computer è 7 volte più lento; U2-Netp ha bordi peggiori. IS-Net prende solo la borsa.
+- Il modello pesa 176 MB: salvo i pesi a 8 bit (44 MB) e il pannello li riporta a 32 bit. Risultato uguale all'originale al 99,9%. La versione "int8" classica perdeva qualità (fino al 26% di differenza su una foto).
+- I file dello scontorno (circa 60 MB) si scaricano solo quando si preme "Scontorna", poi restano nella cache del telefono. Il sito pubblico non li carica mai.
+- Dopo il modello tengo solo il pezzo più grande della maschera (la borsa) e i pezzi dentro il suo riquadro: così spariscono fiori e vasi staccati.
+- Prova sulle 11 foto (Chromium sul computer, circa 6 secondi a foto): 10 pulite, bordi netti anche su frange e paillettes. La borsa marrone con il ciondolo a cuore tiene il vaso e i fiori, che nella foto toccano la borsa: per lei serve "Usa la foto con la cornice". Foglio di prova: `_controllo/scontorno-11-foto.jpg`.
+- WebP: se il browser non sa salvare in WebP (alcuni iPhone), il pannello usa libwebp (jSquash, Apache 2.0, 280 KB), caricato solo in quel caso.

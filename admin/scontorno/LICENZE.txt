@@ -1,0 +1,11 @@
+SCONTORNO NEL BROWSER – si scarica solo nel pannello, solo quando si preme "Scontorna".
+
+ONNX Runtime Web 1.31.1 (ort.wasm.min.mjs, ort-wasm-simd-threaded.mjs, ort-wasm-simd-threaded.wasm)
+Copyright Microsoft Corporation – MIT License – https://github.com/microsoft/onnxruntime
+
+Modello IS-Net "isnet-general-use" (DIS – Highly Accurate Dichotomous Image Segmentation, Qin et al.)
+Apache License 2.0 – https://github.com/xuebinqin/DIS
+Conversione ONNX da rembg (MIT) – https://github.com/danielgatis/rembg
+Modifica: i pesi grandi sono salvati a 8 bit per canale (isnet.q8 + isnet.scale + isnet.json) per scaricare 44 MB
+invece di 176 MB; il pannello li riporta a 32 bit prima di usarli (risultato uguale all'originale al 99,9%).
+Script: _strumenti/modello-scontorno.py

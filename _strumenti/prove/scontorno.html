@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="it"><meta charset="utf-8"><title>Prova scontorno</title>
+<body style="background:#E3DACB;font:14px sans-serif">
+<div id="esito"></div>
+<script type="module">
+import { preparaFoto, preparaRitaglio } from '../../admin/foto.js';
+import { scontorna } from '../../admin/scontorno.js';
+const nomi = ['IMG_2707','IMG_2709','IMG_2710','IMG_2716','IMG_2717','IMG_2718','IMG_2719','IMG_2741','IMG_2742','IMG_2743','IMG_2744'];
+window.risultati = [];
+const t0 = performance.now();
+for (const n of nomi) {
+  const r = await fetch(`../../foto-cliente/${n}.JPG`); const blob = await r.blob();
+  const { grande, img } = await preparaFoto(blob);
+  const im = new Image(); im.src = grande.dati; await im.decode();
+  const s = await scontorna(im, (f, t) => { document.title = t; });
+  const rit = await preparaRitaglio(s.tela);
+  window.risultati.push({ n, tempo: Math.round(s.tempo), primo: Math.round(performance.now() - t0), kbFoto: Math.round(grande.byte/1024), kbRitaglio: Math.round(rit.byte/1024), larga: rit.larga, alta: rit.alta, dati: rit.dati });
+}
+window.fatto = true;
+</script>
