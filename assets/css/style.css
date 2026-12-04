@@ -232,38 +232,51 @@ em { font-style: italic; }
    1. APERTURA
    ========================================================= */
 .apertura {
+  /* sul telefono la borsa comincia sotto la scritta: --cima è dove finisce la scritta */
+  --fs: min(25.2vw, 9.4rem, max(4.4rem, 14svh)); --su: 38px; --st: 1.22rem; --giu: 0px;
+  --cima: calc(max(env(safe-area-inset-top, 0px), 14px) + var(--su) + 1.72 * var(--fs) + 18px + 1.3 * var(--st));
+  --piede: calc(var(--sotto) + 22px + 58px + 10px);   /* sopra i pulsanti */
+  /* larghezza del quadro: la borsa sta tra la scritta e i pulsanti (la borsa è il 47% del quadro, la sua cima al 64,6% dal basso) */
+  --lq: min(max(105vw, 57svh), (max(100svh, 560px) - var(--sotto) + var(--giu) - var(--cima) - 20px) * 1.16, (max(100svh, 560px) - var(--piede) - var(--cima) - 20px) * 1.59);
   position: relative; height: 100svh; min-height: 560px; max-height: 1100px; overflow: clip; isolation: isolate;
   background: var(--grana), linear-gradient(#EFE8DC, #E6DDCD 70%, #E3DACB);
 }
 .quadro {
-  position: absolute; left: 50%; bottom: var(--sotto);
-  width: max(105%, 57svh); aspect-ratio: 896 / 1195; transform: translateX(-51.9%);
+  position: absolute; left: 50%; bottom: max(var(--sotto) - var(--giu), var(--piede) - .24 * var(--lq));
+  width: var(--lq);
+  aspect-ratio: 896 / 1195; transform: translateX(-51.9%);
 }
 .quadro img { width: 100%; height: 100%; }
-.quadro--foto { z-index: 0; -webkit-mask: linear-gradient(transparent 3%, #000 33%); mask: linear-gradient(transparent 3%, #000 33%); }
+.quadro--foto {
+  /* bordi sfumati solo quando la foto è più stretta dello schermo (telefoni bassi); altrimenti la sfumatura resta fuori */
+  --s: max(50% - 50vw, 18% - 8 * max(0px, 50% - 50vw));
+  z-index: 0;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 var(--s), #000 calc(100% - var(--s)), transparent), linear-gradient(transparent 3%, #000 33%);
+  -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, transparent, #000 var(--s), #000 calc(100% - var(--s)), transparent), linear-gradient(transparent 3%, #000 33%);
+  mask-composite: intersect;
+}
 .quadro--foto::after { content: ""; position: absolute; inset: auto 0 0; height: 15%; background: linear-gradient(rgba(227, 218, 203, 0), rgba(227, 218, 203, .8) 62%, #E3DACB); }
 .filo-posto[data-filo="apertura"] { z-index: 1; }
 .quadro--borsa { z-index: 2; pointer-events: none; }
 .quadro--borsa img { position: absolute; left: 15.96%; top: 34.9%; width: 71.875%; height: auto; }
-.apertura-testo { position: relative; z-index: 3; padding: calc(max(env(safe-area-inset-top, 0px), 14px) + 38px) var(--m) 0; pointer-events: none; }
-h1 { font-size: clamp(4.4rem, 25.2vw, 9.4rem); line-height: .86; letter-spacing: -.03em; }
+.apertura-testo { position: relative; z-index: 3; padding: calc(max(env(safe-area-inset-top, 0px), 14px) + var(--su)) var(--m) 0; pointer-events: none; }
+h1 { font-size: var(--fs); line-height: .86; letter-spacing: -.03em; }
 h1 .riga { display: block; width: max-content; }
 h1 .riga--corsiva { font-style: italic; color: var(--bordeaux); margin-left: .52em; letter-spacing: -.02em; }
-.sottotitolo { margin-top: 18px; font: 400 1.22rem/1.3 var(--serif); }
+.sottotitolo { margin-top: 18px; font: 400 var(--st)/1.3 var(--serif); }
 .apertura-azione { position: absolute; z-index: 4; left: var(--m); right: var(--m); bottom: calc(var(--sotto) + 22px); display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 420px; margin: 0 auto; }
 .apertura-azione .btn { padding: 14px 8px; white-space: nowrap; }
 @media (max-width: 379px) { .apertura-azione .btn { font-size: 1rem; } }
 
-@media (min-width: 560px) and (max-width: 899px) { .apertura-testo { padding-top: calc(max(env(safe-area-inset-top, 0px), 14px) + 16px); } }
+@media (min-width: 560px) and (max-width: 899px) { .apertura { --su: 16px; } }
 @media (min-width: 600px) and (max-width: 899px) {
-  h1 { font-size: min(20vw, 15svh); }
-  .sottotitolo { font-size: 1.6rem; }
-  .quadro { bottom: calc(var(--sotto) - 9svh); }
+  .apertura { --fs: min(20vw, 15svh); --st: 1.6rem; --giu: 9svh; }
   .quadro--foto::after { bottom: calc(9svh - var(--sotto)); }
 }
 @media (min-width: 900px) {
   .apertura { min-height: 620px; }
-  .quadro { left: auto; right: 0; transform: none; width: max(57vw, 75svh); }
+  .quadro { left: auto; right: 0; bottom: var(--sotto); transform: none; width: max(57vw, 75svh); }
   .quadro--foto {
     -webkit-mask: linear-gradient(90deg, transparent 12%, rgba(0, 0, 0, .3) 28%, rgba(0, 0, 0, .8) 46%, #000 60%), linear-gradient(transparent 14%, #000 40%);
     -webkit-mask-composite: source-in;
@@ -271,8 +284,8 @@ h1 .riga--corsiva { font-style: italic; color: var(--bordeaux); margin-left: .52
     mask-composite: intersect;
   }
   .apertura-testo { position: absolute; left: 0; top: 47%; transform: translateY(-58%); padding-top: 0; }
-  h1 { font-size: min(13.2vw, 25svh); }
-  .sottotitolo { margin-top: 34px; font-size: clamp(1.3rem, 1.9vw, 1.9rem); }
+  .apertura { --fs: min(13.2vw, 25svh); --st: clamp(1.3rem, 1.9vw, 1.9rem); }
+  .sottotitolo { margin-top: 34px; }
   .apertura-azione { right: auto; bottom: 13svh; display: flex; gap: 14px; max-width: none; }
   .apertura-azione .btn { padding: 14px 30px; }
 }
@@ -283,7 +296,14 @@ h1 .riga--corsiva { font-style: italic; color: var(--bordeaux); margin-left: .52
 .scena { position: relative; --n: 5; --passo: 84svh; height: calc(45svh + (var(--n) - .23) * var(--passo)); }
 .palco {
   position: sticky; top: 0; height: 100svh; min-height: 540px; overflow: hidden; isolation: isolate;
-  --pav: 64%; --lb: min(80vw, 460px); --hb: 46svh;
+  --lb: min(80vw, 460px);
+  /* la borsa resta tra il titolo e il nome, con lo spazio per le didascalie sopra e sotto (telefoni bassi) */
+  --alta: max(100svh, 540px);
+  --tf: clamp(1.5rem, 7.6vw, 3rem);                                         /* titolo */
+  --tb: calc(env(safe-area-inset-top, 0px) + 26px + var(--tf));            /* fine del titolo */
+  --nt: calc(var(--alta) - var(--sotto) - 60px - 2.2 * clamp(1.7rem, 6.8vw, 2.6rem));   /* inizio del nome */
+  --hb: min(46svh, (var(--nt) - var(--tb) - 50px) / 1.2);
+  --pav: clamp(var(--tb) + 36px + 1.14 * var(--hb), 64%, var(--nt) - .14 * var(--hb) - 26px);
   background: var(--grana), linear-gradient(#E3DACB, #EDE5D8 22%, #EADFCF 60%, #DDCEB6 74%, #E2D5C0 100%);
 }
 .luce {
@@ -294,7 +314,7 @@ h1 .riga--corsiva { font-style: italic; color: var(--bordeaux); margin-left: .52
 }
 .guida { position: absolute; z-index: 1; left: 0; top: 0; bottom: 0; width: 100%; pointer-events: none; }
 .guida svg { position: absolute; left: 0; top: 0; overflow: visible; max-width: none; }
-.titolo-scena { position: absolute; z-index: 4; left: calc(var(--filo-x) + 26px); right: var(--m); top: calc(env(safe-area-inset-top, 0px) + 26px); font-size: clamp(1.5rem, 7.6vw, 3rem); }
+.titolo-scena { position: absolute; z-index: 4; left: calc(var(--filo-x) + 26px); right: var(--m); top: calc(env(safe-area-inset-top, 0px) + 26px); font-size: var(--tf); }
 .titolo-scena em { color: var(--bordeaux); }
 .posto { position: absolute; inset: 0; z-index: 2; }
 .js .posto { visibility: hidden; }
@@ -328,8 +348,9 @@ h1 .riga--corsiva { font-style: italic; color: var(--bordeaux); margin-left: .52
 .vedi { display: inline-flex; align-items: center; min-height: 46px; font-weight: 500; color: var(--bordeaux); }
 
 @media (min-width: 900px) {
-  .palco { --pav: 70%; --lb: min(40vw, 640px); --hb: 54svh; --sposta: 2.4vw; }
-  .titolo-scena { left: calc(var(--filo-x) + 64px); top: 112px; right: auto; font-size: clamp(2.4rem, 3.6vw, 3.6rem); }
+  /* su computer le borse entrano da sinistra: la loro cima resta sotto il titolo (che finisce a 112px + 2 righe) */
+  .palco { --tf: clamp(2.4rem, 3.6vw, 3.6rem); --pav: 74%; --lb: min(40vw, 640px); --hb: min(54svh, 74svh - 136px - 2 * var(--tf)); --sposta: 2.4vw; }
+  .titolo-scena { left: calc(var(--filo-x) + 64px); top: 112px; right: auto; }
   .titolo-scena em { display: block; }
   .corpo { perspective: 1500px; }
   .nota { font-size: clamp(1.35rem, 1.75vw, 1.8rem); white-space: nowrap; }
@@ -631,12 +652,12 @@ html:not(.js) .gomitolo, html:not(.js) .gomitolo-ombra { display: none; }
     mask: linear-gradient(90deg, transparent 10%, #000 60%), linear-gradient(transparent 4%, #000 34%);
     mask-composite: intersect;
   }
-  h1 { font-size: min(12.5vw, 29svh); }
-  .sottotitolo { margin-top: 10px; font-size: 1.2rem; }
+  .apertura { --fs: min(12.5vw, 29svh); --st: 1.2rem; }
+  .sottotitolo { margin-top: 10px; }
   .apertura-azione { right: auto; bottom: calc(var(--sotto) + 14px); display: flex; max-width: none; }
   .apertura-azione .btn { min-height: 48px; padding: 10px 22px; }
-  .palco { min-height: 320px; --pav: 72%; --lb: 40vw; --hb: 48svh; }
-  .titolo-scena { top: 14px; font-size: 1.4rem; right: auto; }
+  .palco { min-height: 320px; --pav: 72%; --lb: 40vw; --hb: 48svh; --tf: 1.4rem; }
+  .titolo-scena { top: 14px; right: auto; }
   .nota { font-size: 1.1rem; white-space: nowrap; }
   .nota span { display: inline; }
   .nota--dx { transform: translate(0, -50%); text-align: left; }
@@ -657,7 +678,8 @@ html:not(.js) .scena { display: none; }
 .statico .scena { height: auto; }
 .statico .palco { position: relative; height: auto; padding: 110px 0 40px; overflow: clip; }
 .statico .posto { position: relative; inset: auto; height: 640px; min-height: 560px; visibility: visible; }
-@media (min-width: 900px) { .statico .palco { padding-top: 180px; } .statico .posto { height: 720px; } }
+.statico .palco { --pav: 64%; --hb: 46svh; }   /* da fermo ogni borsa ha il suo riquadro alto 640px */
+@media (min-width: 900px) { .statico .palco { padding-top: 180px; --pav: 70%; --hb: 54svh; } .statico .posto { height: 720px; } }
 .statico .nascita-corsa { height: auto; }
 .statico .nascita-palco { position: relative; }
 @media (prefers-reduced-motion: reduce) {

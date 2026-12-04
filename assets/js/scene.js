@@ -506,9 +506,11 @@
         P(sx + em * 1.05, sy - em * .08), P(bx + b.w * .14, by + b.h * .55), P(bx + b.w * .34, by + b.h * .78), P(bx + b.w * .42, by + b.h * 1.0),
         P(bx + b.w * .3, by + b.h * 1.13), P(W * .44, A0.h * .885), P(W * .26, A0.h * .893), P(fx + W * .084, A0.h * .91), P(fx + W * .028, A0.h * .933), P(fx + W * .004, A0.h * .968), P(fx, A0.h)];
     } else {
-      const rx = Math.min(W - em * .34, sx + em * .62);
-      pA = [P(sx - em * .05, sy), P(sx + em * .16, sy + em * .02), P(rx - em * .14, sy + em * .2), ...ricciolo(rx, sy + em * .56, em * .17, 84, -1),
-        P(rx - em * .04, sy + em * .95), P(W * .72, by + b.h * .14), P(W * .62, by + b.h * .5), P(W * .5, by + b.h * .86), P(W * .41, by + b.h * 1.03),
+      /* telefono: il ricciolo sta accanto a "Borse", poi il filo scende a destra della scritta, senza toccarla */
+      const st = assoluto($('[data-sottotitolo]')), sd = st.x - A0.x + st.w, sb = st.y - A0.y + st.h;
+      const xd = Math.min(W - 9, Math.max(sd + 14, sx + em * .62));
+      pA = [P(sx - em * .05, sy), P(sx + em * .14, sy + em * .02), ...ricciolo(sx + em * .4, sy - em * .02, em * .15, -8, -1),
+        P(mix(sx + em * .62, xd, .5), sy + em * .02), P(xd, sy + em * .3), P(xd, sb + 4), P(mix(xd, W * .72, .5), by - 6), P(W * .72, by + b.h * .14), P(W * .62, by + b.h * .5), P(W * .5, by + b.h * .86), P(W * .41, by + b.h * 1.03),
         P(W * .24, by + b.h * 1.12), P(fx + 22, by + b.h * 1.24), P(fx + 2, mix(by + b.h * 1.24, A0.h, .6)), P(fx, A0.h)];
     }
     fili.apertura = { fette: stendi($('[data-filo="apertura"]'), curva(pA), W, A0.h, 'bordeaux'), alto: A0.y, alta: A0.h };

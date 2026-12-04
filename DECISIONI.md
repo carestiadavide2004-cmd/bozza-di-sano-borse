@@ -64,3 +64,10 @@ il ricciolo del filo (ora si incrocia come un filo vero), la foto dell'apertura 
 - Il gomitolo è disegnato da `_strumenti/gomitolo.mjs` in tre misure. Mentre rimpicciolisce si passa da una all'altra, così le spire restano spesse come il filo. La luce resta ferma mentre il gomitolo gira.
 - Nella scena la clutch bordeaux passa al terzo posto, così non si vede due volte di fila prima di essere costruita.
 
+## Spazi sul telefono (terza richiesta)
+- Apertura: la borsa comincia sempre 20px sotto "Borse fatte a mano all'uncinetto" e finisce sopra i pulsanti. Sui telefoni bassi (iPhone SE, Safari con le barre) il quadro si rimpicciolisce e i bordi della foto sfumano. La regola è in `.apertura` (`--cima`, `--piede`, `--lq`).
+- Il ricciolo del filo sta accanto a "Borse". Il filo scende a destra della scritta, senza toccarla.
+- Scena su computer: la cima delle borse resta sotto il titolo "Eccole, una alla volta", perché le borse entrano da sinistra.
+- Scena sui telefoni bassi: la borsa resta tra il titolo e il nome, con lo spazio per le didascalie.
+- Da fermo (movimento ridotto) la scena tiene le misure di prima, perché ogni borsa ha il suo riquadro.
+

@@ -176,8 +176,8 @@ window.SITO = {
       borsa: "bauletto-marrone-anelli-dorati",
       ritaglio: "marrone-anelli-dorati", misure: [360, 560, 719], larga: 719, alta: 798,
       didascalie: [
-        { testo: "Manici|intrecciati", punto: [66, 12], telefono: [104, 6], computer: [112, 8],  lato: "dx" },
-        { testo: "Anelli|dorati",      punto: [33, 50], telefono: [2, 12], computer: [-12, 34], lato: "sx" }
+        { testo: "Manici|intrecciati", punto: [66, 12], telefono: [104, -1], computer: [112, 8],  lato: "dx" },
+        { testo: "Anelli|dorati",      punto: [33, 50], telefono: [-5, 4],  computer: [-12, 34], lato: "sx" }
       ]
     },
     {
