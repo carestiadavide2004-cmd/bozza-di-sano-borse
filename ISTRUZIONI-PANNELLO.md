@@ -44,7 +44,7 @@ La scena è la parte del sito subito dopo l'apertura, dove le borse entrano una 
 2. Se ci sono già 5 borse, spegni **In scena** su una di loro.
 3. In fondo, in «Le altre borse», accendi **In scena** sulla borsa che vuoi.
 4. Si apre lo **scontorno**: tocca **Scontorna**.
-   La prima volta scarica circa 60 MB: meglio farlo con il Wi-Fi. Poi ci vogliono circa 20 secondi.
+   La prima volta scarica circa 45 MB: meglio farlo con il Wi-Fi. Poi ci vogliono circa 20 secondi.
 5. Guarda l'anteprima:
    - se la borsa è venuta bene, tocca **Va bene, salva**;
    - se manca un pezzo o è rimasto qualcosa in più (un fiore, un vaso), tocca **Usa la foto con la cornice** e poi **Va bene, salva**.

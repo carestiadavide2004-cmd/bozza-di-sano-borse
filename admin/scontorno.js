@@ -2,7 +2,7 @@
    scontorno.js – toglie lo sfondo DENTRO il browser, senza servizi online
    Si carica solo nel pannello e solo quando si preme "Scontorna".
    Modello IS-Net (Apache 2.0) con ONNX Runtime Web (MIT): file in admin/scontorno/
-   La prima volta scarica circa 60 MB, poi li tiene nel telefono.
+   La prima volta scarica circa 45 MB (60 MB senza compressione), poi li tiene nel telefono.
    ========================================================= */
 const CARTELLA = new URL('./scontorno/', import.meta.url);
 const VERSIONE = 'scontorno-isnet-1';      // cambiala se cambiano i file del modello
