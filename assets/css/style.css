@@ -394,6 +394,60 @@ h1 .riga--corsiva { font-style: italic; color: var(--bordeaux); margin-left: .52
 }
 
 /* =========================================================
+   3. DAL GOMITOLO ALLA BORSA
+   ========================================================= */
+.nascita { position: relative; background: var(--grana), linear-gradient(#E2D5C0, #EFE8DC 34%); --fs: min(15.2vw, 8.6svh); }
+.nascita-corsa { height: 320svh; }
+.nascita-palco { position: sticky; top: 0; height: 100svh; min-height: 540px; overflow: clip; isolation: isolate; }
+.filo-posto[data-filo^="nascita"] { z-index: 0; }
+.disegno {
+  position: absolute; z-index: 1; --lato: min(100vw - 104px, 48svh);
+  width: var(--lato); aspect-ratio: 644 / 563; left: calc(50% - var(--lato) / 2 - 9px);
+  top: calc((100svh - var(--sotto) - 4svh - var(--fs) * 1.9 + 104px) / 2); transform: translateY(-50%);
+}
+.fatta { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; will-change: clip-path; }
+.js .fatta { clip-path: inset(100% 0 0 0); }
+.fatta-ombra { position: absolute; z-index: 1; left: 3%; right: 1%; bottom: -6%; height: 15%; background: radial-gradient(closest-side, rgba(47, 34, 30, .44), rgba(47, 34, 30, .18) 55%, rgba(47, 34, 30, 0)); }
+.js .fatta-ombra { opacity: 0; }
+.contorno { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; max-width: none; overflow: visible; visibility: hidden; will-change: clip-path; }
+.gomitolo, .gomitolo-ombra { position: absolute; left: 0; top: 0; width: 63%; will-change: transform; }
+.gomitolo { z-index: 6; aspect-ratio: 1; }
+.gomitolo-ombra { z-index: 4; aspect-ratio: 4.6; margin-top: -6.8%; background: radial-gradient(closest-side, rgba(47, 34, 30, .5), rgba(47, 34, 30, .18) 58%, rgba(47, 34, 30, 0)); }
+.gomitolo-giro { position: absolute; inset: 0; will-change: transform; }
+.gomitolo-giro img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gomitolo::after {                   /* luce dalla finestra: resta ferma mentre il gomitolo gira */
+  content: ""; position: absolute; inset: 1.9%; border-radius: 50%; pointer-events: none;
+  background:
+    radial-gradient(circle at 33% 25%, rgba(255, 224, 214, .4), rgba(255, 224, 214, .1) 26%, rgba(255, 224, 214, 0) 44%),
+    radial-gradient(circle farthest-side at 36% 30%, rgba(24, 3, 9, 0) 42%, rgba(24, 3, 9, .3) 74%, rgba(24, 3, 9, .7) 100%);
+}
+.tirante {
+  position: absolute; z-index: 5; left: 0; top: -1.2px; width: 100px; height: 2.4px; transform-origin: 0 50%; border-radius: 2px; opacity: 0;
+  background: repeating-linear-gradient(100deg, #742438 0 5px, #8F3B50 5px 8px); box-shadow: 0 2px 2px rgba(47, 34, 30, .22); will-change: transform, opacity;
+}
+html:not(.js) .gomitolo, html:not(.js) .gomitolo-ombra { display: none; }
+.titolo-nascita {
+  position: absolute; z-index: 2; left: var(--m); right: var(--m); bottom: calc(var(--sotto) + 4svh);
+  font-size: var(--fs); line-height: .92; letter-spacing: -.03em;
+}
+.titolo-nascita span { display: block; width: max-content; padding-right: .1em; }
+.titolo-nascita span:nth-child(2) { margin-left: .9em; font-style: italic; color: var(--bordeaux); }
+.nascita-parole { position: relative; padding: 12px calc(var(--m) + 12px) 96px var(--m); }
+.nascita-parole .cucitura { width: 90px; margin-bottom: 26px; }
+
+@media (min-width: 900px) {
+  .nascita { display: grid; grid-template-columns: 100%; --fs: min(5.8vw, 12.6svh); }
+  .nascita-corsa, .nascita-parole { grid-area: 1 / 1; }
+  .disegno { --lato: min(40vw, 76svh); left: calc(var(--m) + 56px); top: 55%; }
+  .titolo-nascita { left: calc(var(--m) + 56px + min(40vw, 76svh) + 9vw); right: var(--m); bottom: auto; top: 20svh; }
+  .titolo-nascita span:nth-child(2) { margin-left: .5em; }
+  .nascita-parole { position: sticky; top: 0; height: 100svh; align-self: start; padding: 0; pointer-events: none; }
+  .nascita-parole > * { position: absolute; left: calc(var(--m) + 56px + min(40vw, 76svh) + 9vw); right: var(--m); }
+  .nascita-parole .cucitura { top: calc(20svh + var(--fs) * 1.84 + 40px); margin: 0; }
+  .nascita-parole .descrizione { top: calc(20svh + var(--fs) * 1.84 + 66px); font-size: clamp(1.02rem, 1.22vw, 1.25rem); line-height: 1.5; max-width: 30em; }
+}
+
+/* =========================================================
    4. CATALOGO
    ========================================================= */
 .catalogo { position: relative; padding: 96px var(--m) 110px; isolation: isolate; background: var(--grana), linear-gradient(#FAF5EB, #F6F0E5 40%); scroll-margin-top: 0; }
@@ -644,6 +698,10 @@ h1 .riga--corsiva { font-style: italic; color: var(--bordeaux); margin-left: .52
   .nome-scena h3 { font-size: 1.25rem; }
   .punto-palco { min-height: 320px; }
   .telaio { top: 28px; right: 48vw; height: 56svh; }
+  .nascita { --fs: 15svh; }
+  .nascita-palco { min-height: 320px; }
+  .disegno { --lato: min(44vw, 60svh); left: calc(var(--filo-x) + 34px); top: calc(50% - var(--sotto) / 2); }
+  .titolo-nascita { left: 57vw; bottom: calc(var(--sotto) + 10svh); }
   .titolo-punto { left: 60vw; bottom: calc(var(--sotto) + 8svh); font-size: 19svh; }
   .titolo-punto span:nth-child(3) { margin-left: 1.1em; }
 }
@@ -659,6 +717,8 @@ html:not(.js) .scena { display: none; }
 @media (min-width: 900px) { .statico .palco { padding-top: 180px; } .statico .posto { height: 720px; } }
 .statico .punto-corsa { height: auto; }
 .statico .punto-palco { position: relative; }
+.statico .nascita-corsa { height: auto; }
+.statico .nascita-palco { position: relative; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .js [data-entra] { opacity: 1; transform: none; }

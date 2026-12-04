@@ -303,82 +303,181 @@
   };
 
   /* =======================================================
-     PUNTO DOPO PUNTO: un fotogramma
+     DAL GOMITOLO ALLA BORSA
+     Il filo della pagina arriva alla base della borsa; il gomitolo si srotola e il filo
+     disegna il contorno; poi la borsa si riempie riga dopo riga.
      ======================================================= */
-  const punto = $('[data-punto]'), telaio = $('[data-telaio]'), lavoro = $('[data-lavoro]'), anello = $('[data-anello]'),
-    tiro = $('[data-tiro]'), unc = $('[data-uncinetto]'), parole = $$('.titolo-punto span'), schema = $('.schema');
-  /* bordi delle righe, dal basso verso l'alto, in % (escono da _strumenti/punto.py) */
-  const BORDI = [100, 93.3, 85.3, 77.1, 67.3, 57.9, 47.2, 34.3, 22.5, 9.6, 0];
-  const RIGHE = BORDI.length - 1, PUNTI = 9;
-  let tw = 0, th = 0, ax = 0, ay = 0;
+  const nascita = $('[data-nascita]'), corsa = $('[data-nascita-corsa]'), palcoN = $('[data-nascita-palco]'), disegno = $('[data-disegno]'),
+    fatta = $('[data-fatta]'), fattaOmbra = $('[data-fatta-ombra]'), contorno = $('[data-contorno]'), tirante = $('[data-tirante]'),
+    gom = $('[data-gomitolo]'), gomGiro = $('[data-gomitolo-giro]'), gomOmbra = $('[data-gomitolo-ombra]'),
+    stratoMezzo = $('[data-strato="mezzo"]'), stratoPieno = $('[data-strato="pieno"]'), parole = $$('.titolo-nascita span');
+  const RIGHE = 17, PUNTI = 15;                                // righe e punti della borsa che si riempie
+  const G = {};                                                // misure della sezione, in pixel
 
-  const costruisciSchema = () => {
-    tw = telaio.clientWidth; th = telaio.clientHeight;
-    const a = anello.getBoundingClientRect(), t = telaio.getBoundingClientRect();
-    ax = a.left - t.left + a.width / 2; ay = a.top - t.top + a.height / 2;
-    const s = svgEl('svg', { viewBox: `0 0 ${tw} ${th}` });
-    let d = '', assi = '';
+  /* contorno vero della borsa (assets/js/sagoma.js) */
+  const CONTORNO = (() => {
+    const n = window.SAGOMA.punti.split(' ').map(Number), p = [];
+    for (let i = 0; i < n.length; i += 2) p.push([n[i] / 1000, n[i + 1] / 1000]);
+    return p;
+  })();
+
+  /* bordo tra una riga e l'altra, in %: pende come le righe nella foto (in basso di piu', in alto quasi dritto) */
+  const bordo = (k, x) => mix(mix(87, -3.5, k / RIGHE), mix(106.5, 4.5, k / RIGHE), x / 100);
+  const mezzaRiga = (r, x) => (bordo(r, x) + bordo(r + 1, x)) / 2;
+
+  const raggio = (s, f) => mix(Math.sqrt(mix(G.r0 * G.r0, G.r1 * G.r1, s)), G.r2, f);
+  const palla = (s, f) => {                                    // dove sta il gomitolo: al centro, poi rotola accanto alla borsa
+    const v = liscio(tra((s - .4) / .6)), r = raggio(s, f);
+    return { r, x: mix(G.w * .5, G.w * 1.035, v), y: mix(G.h * .965, G.h * .99, v) - r };
+  };
+
+  const costruisciNascita = () => {
+    const w = disegno.clientWidth, h = disegno.clientHeight;
+    G.w = w; G.h = h; G.cx = w * .5; G.cy = h * .58;
+    G.r0 = gom.offsetWidth / 2; G.r1 = h * .115; G.r2 = h * .098;
+    const p = CONTORNO.map(([x, y]) => ({ x: x * w, y: y * h }));
+    p.push(p[0]);
+    G.p = p;
+    G.cum = [0];
+    for (let i = 1; i < p.length; i++) G.cum.push(G.cum[i - 1] + Math.hypot(p[i].x - p[i - 1].x, p[i].y - p[i - 1].y));
+    G.lungo = G.cum[G.cum.length - 1];
+    G.ang = [];
+    let prima = null;
+    p.forEach(q => {                                           // angoli visti dal centro: scendono sempre (senso antiorario)
+      let a = Math.atan2(q.y - G.cy, q.x - G.cx);
+      if (prima !== null) while (a > prima) a -= Math.PI * 2;
+      G.ang.push(a); prima = a;
+    });
+    G.ang[p.length - 1] = G.ang[0] - Math.PI * 2;
+    G.raggio = Math.max(...p.map(q => Math.hypot(q.x - G.cx, q.y - G.cy))) * 1.2 + 20;
+
+    contorno.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    const g = svgEl('g', { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    trefolo(g, curva(p), 'bordeaux', grande() ? 3.4 : 2.8);
+    contorno.replaceChildren(g);
+
+    /* dove comincia e finisce la borsa, riga per riga */
+    G.righe = [];
     for (let r = 0; r < RIGHE; r++) {
-      const y0 = BORDI[r] / 100 * th, y1 = BORDI[r + 1] / 100 * th, y = (y0 + y1) / 2, h = Math.min(9, (y0 - y1) * .26);
-      assi += `M0 ${y0.toFixed(1)}H${tw}`;
-      for (let k = 0; k < PUNTI; k++) {
-        const x = (k + .5) / PUNTI * tw;
-        d += `M${(x - h).toFixed(1)} ${(y - h).toFixed(1)}l${(h * 2).toFixed(1)} ${(h * 2).toFixed(1)}m0 ${(-h * 2).toFixed(1)}l${(-h * 2).toFixed(1)} ${(h * 2).toFixed(1)}`;
+      const xs = [];
+      for (let i = 1; i < p.length; i++) {
+        const u = CONTORNO[i - 1], v = CONTORNO[i % CONTORNO.length];
+        const fu = u[1] * 100 - mezzaRiga(r, u[0] * 100), fv = v[1] * 100 - mezzaRiga(r, v[0] * 100);
+        if ((fu < 0) !== (fv < 0)) xs.push(mix(u[0], v[0], fu / (fu - fv)) * 100);
       }
+      G.righe.push(xs.length > 1 ? [Math.min(...xs), Math.max(...xs)] : [30, 70]);
     }
-    s.append(
-      svgEl('path', { d: assi, stroke: 'currentColor', 'stroke-opacity': .3, 'stroke-width': 1, 'stroke-dasharray': '1.5 5', fill: 'none' }),
-      svgEl('path', { d, stroke: 'currentColor', 'stroke-opacity': .75, 'stroke-width': 1.3, 'stroke-linecap': 'round', fill: 'none' })
-    );
-    schema.replaceChildren(s);
+
+    /* quanto ha girato il gomitolo: filo uscito + strada fatta, diviso il suo raggio */
+    G.rot = [0];
+    const N2 = 160;
+    let prec = palla(0, 0);
+    for (let i = 1; i <= N2; i++) {
+      const q = palla(i / N2, 0);
+      G.rot.push(G.rot[i - 1] + (G.lungo / N2 * .62 + (q.x - prec.x)) / ((q.r + prec.r) / 2));
+      prec = q;
+    }
+    G.e0 = innerHeight * .7 / (innerHeight * .7 + Math.max(1, corsa.offsetHeight - palcoN.offsetHeight));
+  };
+
+  const girato0 = s => { const v = s * (G.rot.length - 1), i = Math.min(G.rot.length - 2, Math.floor(v)); return mix(G.rot[i], G.rot[i + 1], v - i); };
+  const puntaFilo = s => {                                     // punto e angolo raggiunti sul contorno
+    const v = s * G.lungo;
+    let a = 0, b = G.cum.length - 1;
+    while (b - a > 1) { const m = (a + b) >> 1; if (G.cum[m] <= v) a = m; else b = m; }
+    const t = (v - G.cum[a]) / (G.cum[b] - G.cum[a] || 1);
+    return { x: mix(G.p[a].x, G.p[b].x, t), y: mix(G.p[a].y, G.p[b].y, t), ang: mix(G.ang[a], G.ang[b], t) };
+  };
+  const spicchio = fino => {                                   // lo spicchio che scopre il contorno gia' disegnato
+    const da = G.ang[0], n = Math.max(1, Math.ceil((da - fino) / .7));
+    let d = `${G.cx.toFixed(1)}px ${G.cy.toFixed(1)}px`;
+    for (let i = 0; i <= n; i++) { const a = mix(da, fino, i / n); d += `,${(G.cx + G.raggio * Math.cos(a)).toFixed(1)}px ${(G.cy + G.raggio * Math.sin(a)).toFixed(1)}px`; }
+    return `polygon(${d})`;
   };
 
   /* bordo alto di una riga, da destra a sinistra, con la gobba di ogni punto */
-  const gobbe = (da, a, y, h, out) => {
-    const passo = 100 / PUNTI, giu = h * .2;
+  const PROFILO = [[0, 1], [.1, .42], [.28, .08], [.5, 0], [.72, .08], [.9, .42], [1, 1]];
+  const gobbe = (da, a, k, out) => {
+    const passo = 100 / PUNTI, giu = (bordo(0, 50) - bordo(1, 50)) * .34;
     let x = da;
     while (x > a + .01) {
       const fine = Math.max(a, (Math.ceil(x / passo - 1e-6) - 1) * passo), w = x - fine;
-      out.push([x, y + giu], [x - w * .1, y + giu * .42], [x - w * .28, y + giu * .08], [x - w * .5, y], [x - w * .72, y + giu * .08], [x - w * .9, y + giu * .42], [fine, y + giu]);
+      for (const [u, v] of PROFILO) { const px = x - w * u; out.push(px, bordo(k, px) + giu * v); }
       x = fine;
     }
   };
-  const sagomaLavoro = (riga, X, versoDx) => {
-    const y0 = BORDI[riga], y1 = BORDI[riga + 1], h = y0 - y1, h0 = riga ? BORDI[riga - 1] - y0 : h;
-    const p = [[0, 100], [100, 100]];
-    if (versoDx) { if (X < 99.9) riga ? gobbe(100, X, y0, h0, p) : p.push([100, 100], [X, 100]); if (X > .1) gobbe(X, 0, y1, h, p); else p.push([0, y0]); }
-    else { if (X < 99.9) gobbe(100, X, y1, h, p); if (X > .1) riga ? gobbe(X, 0, y0, h0, p) : p.push([X, 100], [0, 100]); }
-    return 'polygon(' + p.map(v => v[0].toFixed(2) + '% ' + v[1].toFixed(2) + '%').join(',') + ')';
+  const sagomaFatta = (riga, X, versoDx) => {
+    const p = [0, 112, 100, 112];
+    if (versoDx) { if (X < 99.9) gobbe(100, X, riga, p); if (X > .1) gobbe(X, 0, riga + 1, p); }
+    else { if (X < 99.9) gobbe(100, X, riga + 1, p); if (X > .1) gobbe(X, 0, riga, p); }
+    let d = '';
+    for (let i = 0; i < p.length; i += 2) d += (i ? ',' : '') + p[i].toFixed(2) + '% ' + p[i + 1].toFixed(2) + '%';
+    return `polygon(${d})`;
   };
 
-  const disegnaPunto = p => {
-    const q = tra((p - .03) / .87);
-    const r = q * RIGHE;
-    const riga = Math.min(RIGHE - 1, Math.floor(r));
-    const f = q >= 1 ? 1 : r - riga;
-    const st = f * PUNTI, k = Math.floor(st), fr = st - k;
-    const avanti = Math.min(1, (k + liscio(tra((fr - .1) / .7))) / PUNTI);
-    const y0 = BORDI[riga], y1 = BORDI[riga + 1];
-    const versoDx = riga % 2 === 0;
-    const X = versoDx ? avanti * 100 : 100 - avanti * 100;
-    lavoro.style.clipPath = q <= 0 ? 'inset(100% 0 0 0)' : q >= 1 ? 'none' : sagomaLavoro(riga, X, versoDx);
+  let pallaVista = null;
+  const disegnaNascita = p => {
+    const e = tra(p / G.e0), q = tra((p - G.e0) / (1 - G.e0));
+    const t0 = tra((q - .03) / .53), s = mix(t0, liscio(t0), .45);   // contorno
+    const f = tra((q - .6) / .33);                                    // riempimento
+    const finito = f >= 1;
 
-    /* uncinetto: segue il punto in lavorazione */
-    const ux = X / 100 * tw, gesto = q > 0 && q < 1 ? Math.sin(fr * Math.PI) : 0;
-    const uy = ((y0 + y1) / 2) / 100 * th - gesto * 7;
-    const esce = tra((p - .9) / .07), entra = tra(p / .03);
-    unc.style.transform = `translate3d(${(ux + esce * 60).toFixed(1)}px,${(uy - esce * 60).toFixed(1)}px,0) rotate(${(-36 + gesto * 9).toFixed(2)}deg)`;
-    unc.style.opacity = (entra * (1 - esce)).toFixed(3);
-    const dx = ux - ax, dy = uy - ay;
-    tiro.style.transform = `translate3d(0,0,0) rotate(${Math.atan2(dy, dx).toFixed(4)}rad) scaleX(${(Math.hypot(dx, dy) / 100).toFixed(4)})`;
-    tiro.style.opacity = (entra * (1 - tra((p - .9) / .04))).toFixed(3);
+    /* gomitolo: entra rotolando da sinistra, poi gira su se stesso e si rimpicciolisce */
+    const b = palla(s, f), strada = (1 - rallenta(e)) * (G.w * .5 + G.r0 * 2 + disegno.offsetLeft);
+    const bx = b.x - strada, k = b.r / G.r0;
+    gom.style.transform = `translate3d(${(bx - G.r0).toFixed(1)}px,${(b.y - G.r0).toFixed(1)}px,0) scale(${k.toFixed(4)})`;
+    gomGiro.style.transform = `rotate(${(girato0(s) - strada / G.r0 + f * 2.4).toFixed(4)}rad)`;
+    gomOmbra.style.transform = `translate3d(${(bx - G.r0).toFixed(1)}px,${(b.y + b.r).toFixed(1)}px,0) scale(${k.toFixed(4)})`;
+    const oP = tra((k - .68) / .14), oM = tra((k - .42) / .1);
+    if (pallaVista !== oP + '/' + oM) { pallaVista = oP + '/' + oM; stratoPieno.style.opacity = oP.toFixed(3); stratoMezzo.style.opacity = oM.toFixed(3); }
 
+    /* contorno: si scopre con uno spicchio che gira */
+    let punta = puntaFilo(s);
+    contorno.style.visibility = s > 0 && !finito ? 'visible' : 'hidden';
+    if (s > 0 && !finito) contorno.style.clipPath = s >= 1 ? 'none' : spicchio(punta.ang);
+    contorno.style.opacity = (1 - liscio(tra((f - .1) / .8))).toFixed(3);
+
+    /* riempimento, riga dopo riga dal basso */
+    if (f <= 0) fatta.style.clipPath = 'inset(100% 0 0 0)';
+    else if (finito) fatta.style.clipPath = 'none';
+    let lav = null;
+    if (!finito) {
+      const r = f * RIGHE, riga = Math.min(RIGHE - 1, Math.floor(r)), st = (r - riga) * PUNTI, n = Math.floor(st);
+      const avanti = Math.min(1, (n + liscio(tra((st - n - .1) / .7))) / PUNTI), versoDx = riga % 2 === 0;
+      const [xa, xb] = G.righe[riga], X = versoDx ? mix(xa, xb, avanti) : mix(xb, xa, avanti);
+      if (f > 0) fatta.style.clipPath = sagomaFatta(riga, versoDx ? (avanti >= 1 ? 100 : X) : (avanti >= 1 ? 0 : X), versoDx);
+      lav = { x: X / 100 * G.w, y: mezzaRiga(riga, X) / 100 * G.h };
+    }
+    fattaOmbra.style.opacity = liscio(f).toFixed(3);
+    fattaOmbra.style.transform = `scaleX(${mix(.7, 1, liscio(f)).toFixed(3)})`;
+
+    /* filo teso dal gomitolo alla punta (poi al punto in lavorazione) */
+    if (lav) { const m = liscio(tra((q - .56) / .04)); punta = { x: mix(punta.x, lav.x, m), y: mix(punta.y, lav.y, m) }; }
+    const rr = b.r * .94, dx = punta.x - bx, dy = punta.y - b.y, d = Math.hypot(dx, dy) || 1;
+    const ta = Math.atan2(dy, dx) - Math.acos(tra(rr / d)), tx = bx + rr * Math.cos(ta), ty = b.y + rr * Math.sin(ta);
+    const lx = punta.x - tx, ly = punta.y - ty;
+    tirante.style.transform = `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) rotate(${Math.atan2(ly, lx).toFixed(4)}rad) scaleX(${(Math.hypot(lx, ly) / 100).toFixed(4)})`;
+    tirante.style.opacity = (tra((e - .62) / .2) * (1 - tra((f - .95) / .05))).toFixed(3);
+
+    /* titolo */
     parole.forEach((n, i) => {
-      const t = i === 0 ? tra((p + .12) / .1) : liscio(tra((q - (i === 1 ? .28 : .6)) / .14));
+      const t = i === 0 ? liscio(tra((e - .4) / .45)) : liscio(tra((q - .58) / .12));
       n.style.clipPath = t >= 1 ? 'none' : `inset(${((1 - t) * 112 - 6).toFixed(1)}% -8% -24% -8%)`;
       n.style.opacity = tra(t * 3).toFixed(3);
     });
-    if (fili['punto-esce']) svela(fili['punto-esce'].fette, mix(fili['punto-esce'].da, fili['punto-esce'].alta, tra((p - .9) / .1)));
+    const u = fili['nascita-esce'];
+    if (u) svela(u.fette, mix(u.da, u.alta, tra((q - .9) / .1)));
+  };
+
+  /* stato finale, fermo: borsa finita con il piccolo gomitolo accanto */
+  const nascitaFinita = () => {
+    const b = palla(1, 1), k = b.r / G.r0;
+    gom.style.transform = `translate3d(${(b.x - G.r0).toFixed(1)}px,${(b.y - G.r0).toFixed(1)}px,0) scale(${k.toFixed(4)})`;
+    gomOmbra.style.transform = `translate3d(${(b.x - G.r0).toFixed(1)}px,${(b.y + b.r).toFixed(1)}px,0) scale(${k.toFixed(4)})`;
+    stratoPieno.style.opacity = stratoMezzo.style.opacity = 0;
+    fatta.style.clipPath = 'none';
+    fattaOmbra.style.opacity = 1;
+    contorno.style.visibility = tirante.style.visibility = 'hidden';
   };
 
   /* =======================================================
@@ -414,26 +513,32 @@
     }
     fili.apertura = { fette: stendi($('[data-filo="apertura"]'), curva(pA), W, A0.h, 'bordeaux'), alto: A0.y, alta: A0.h };
 
-    /* 2. Punto: entra dal margine, arriva all'anello; a lavoro finito esce dal telaio */
-    const pal = $('[data-punto-palco]'), Pp = pal.getBoundingClientRect(), T = telaio.getBoundingClientRect(), an = anello.getBoundingClientRect();
-    const anx = an.left - Pp.left + an.width / 2, any = an.top - Pp.top;
-    const rr = any;
-    fili['punto-entra'] = {
-      fette: stendi($('[data-filo="punto-entra"]'), curva([P(fx, 0), P(fx + (pc ? 6 : 1), rr * .35), P(anx - (pc ? 14 : 4), rr * .72), P(anx, rr + 4)]), W, Math.max(10, rr + 6), 'bordeaux'),
-      alto: punto.getBoundingClientRect().top + scrollY, alta: rr + 6
-    };
-    const tx = T.right - Pp.left, ty = T.bottom - Pp.top;
-    const xFine = pc ? W * .66 : W - 11;
+    /* 2. Gomitolo: il filo della pagina arriva alla base della borsa; alla fine riparte dal gomitolo */
+    const Pp = palcoN.getBoundingClientRect(), D = disegno.getBoundingClientRect(), dx0 = D.left - Pp.left, dy0 = D.top - Pp.top;
+    const inizio = G.p[0], px = dx0 + inizio.x, py = dy0 + inizio.y, nodoIn = P(px - 1, py + 3);
+    const pI = pc
+      ? [P(fx, 0), P(fx + 4, dy0 * .5), P(fx + 2, dy0 + G.h * .3), P(fx + 8, dy0 + G.h * .66), P(mix(fx, px, .34), dy0 + G.h * .9), P(mix(fx, px, .7), dy0 + G.h * .945), P(px - 14, py + 12), nodoIn]
+      : [P(fx, 0), P(fx - 1, dy0 * .5), P(fx + 1, dy0 + G.h * .3), P(fx, dy0 + G.h * .68), P(mix(fx, px, .16), dy0 + G.h * .86), P(mix(fx, px, .52), dy0 + G.h * .935), P(px - 12, py + 9), nodoIn];
+    const altaIn = py + 24;
+    fili['nascita-entra'] = { fette: stendi($('[data-filo="nascita-entra"]'), curva(pI), W, altaIn, 'bordeaux'), alto: nascita.getBoundingClientRect().top + scrollY, alta: altaIn };
+    const fin = fili['nascita-entra'].fette[fili['nascita-entra'].fette.length - 1];
+    const nodo = svgEl('g', { transform: `translate(${nodoIn.x} ${nodoIn.y}) scale(${pc ? 1 : .86})` });
+    nodo.append(
+      svgEl('path', { d: 'M-8.4 1C-9.4-4.6-3.6-8.2 1-7 6.6-5.6 9.6-1.6 8.2 3 6.8 7.4 1 8 -3.2 6.6-6 5.7-8 4-8.4 1Z', fill: '#742438' }),
+      svgEl('path', { d: 'M-6.4-1.6C-2-4.4 3.4-3.4 7 .4M-6.6 2.6C-2.4.2 2.8 1.6 5.2 5M-2.6-6C1-5.8 4.6-4.6 6.8-2.2', stroke: '#B65F72', 'stroke-width': 1.1, fill: 'none', 'stroke-linecap': 'round' })
+    );
+    if (fin) fin.s.append(nodo);
+    const bf = palla(1, 1), gx = dx0 + bf.x, gy = dy0 + bf.y + bf.r, xFine = pc ? W * .66 : W - 11;
     const pE = pc
-      ? [P(tx - 60, ty - 6), P(tx - 44, ty + 24), P(tx + 10, mix(ty, Pp.height, .46)), P(xFine - 120, mix(ty, Pp.height, .6)), P(xFine - 40, mix(ty, Pp.height, .72)), P(xFine - 6, mix(ty, Pp.height, .88)), P(xFine, Pp.height)]
-      : [P(tx - 26, ty - 4), P(tx - 8, ty + 22), P(W - 16, ty + 70), P(W - 9, mix(ty, Pp.height, .6)), P(xFine, Pp.height)];
-    fili['punto-esce'] = { fette: stendi($('[data-filo="punto-esce"]'), curva(pE), W, Pp.height, 'bordeaux'), da: ty - 8, alta: Pp.height };
+      ? [P(dx0 + G.w * .9, dy0 + G.h * .93), P(dx0 + G.w * .96, gy + 4), P(gx + 6, gy + 1), P(gx + bf.r + 26, gy + 12), P(mix(gx, xFine, .5), mix(gy, Pp.height, .42)), P(mix(gx, xFine, .84), mix(gy, Pp.height, .6)), P(xFine - 4, mix(gy, Pp.height, .82)), P(xFine, Pp.height)]
+      : [P(dx0 + G.w * .9, dy0 + G.h * .93), P(dx0 + G.w * .95, gy + 3), P(gx + 2, gy), P(Math.min(W - 20, gx + bf.r + 10), gy + 16), P(W - 12, gy + 64), P(W - 9, mix(gy, Pp.height, .6)), P(xFine, Pp.height)];
+    fili['nascita-esce'] = { fette: stendi($('[data-filo="nascita-esce"]'), curva(pE), W, Pp.height, 'bordeaux'), da: dy0 + G.h * .92, alta: Pp.height };
 
     /* 3. Catalogo: passa dietro le borse e finisce al centro */
     const cat = $('#catalogo'), C = assoluto(cat);
     const pC = [P(xFine, 0)];
     if (!pc) {
-      const par = assoluto($('.punto-parole'));
+      const par = assoluto($('.nascita-parole'));
       const ini = -par.h;                                       // sul telefono il filo scende anche accanto al testo
       pC[0] = P(xFine, ini);
       pC.push(P(W - 8, ini * .5), P(W - 14, 0));
@@ -505,7 +610,7 @@
     posti.forEach(p => { p.larga = p.corpo.offsetWidth; });
     misuraNote();
     costruisciGuida();
-    costruisciSchema();
+    costruisciNascita();
     costruisciFili();
   };
 
@@ -514,8 +619,7 @@
     const ferma = () => {
       misura();
       Object.values(fili).forEach(f => svela(f.fette, 1e6));
-      lavoro.style.clipPath = 'none';
-      unc.style.display = tiro.style.display = 'none';
+      nascitaFinita();
     };
     ferma();
     window.SCENA = { filo: ferma };
@@ -545,12 +649,12 @@
   };
 
   const segScena = inseguitore(11, disegnaScena);
-  const segPunto = inseguitore(11, disegnaPunto);
+  const segNascita = inseguitore(11, disegnaNascita);
   const avvio = { v: 0 };
   let riga = 0;
   const segFilo = inseguitore(9, y => {
     riga = y;
-    for (const n of ['apertura', 'punto-entra', 'catalogo', 'chiusura']) {
+    for (const n of ['apertura', 'nascita-entra', 'catalogo', 'chiusura']) {
       const f = fili[n];
       if (!f) continue;
       let fino = y - f.alto;
@@ -567,11 +671,10 @@
     onUpdate: s => segScena.punta(mix(tS, tE, s.progress)),
     onRefresh: s => segScena.punta(mix(tS, tE, s.progress))
   });
-  const corsa = $('.punto-corsa');
   ScrollTrigger.create({
-    trigger: corsa, start: 'top 40%', end: 'bottom bottom',
-    onUpdate: s => segPunto.punta(s.progress),
-    onRefresh: s => segPunto.punta(s.progress)
+    trigger: corsa, start: 'top 70%', end: 'bottom bottom',
+    onUpdate: s => segNascita.punta(s.progress),
+    onRefresh: s => segNascita.punta(s.progress)
   });
   segScena.punta(mix(tS, tE, stScena.progress));
 
@@ -580,20 +683,20 @@
     segFilo.punta(scrollY + innerHeight * .8);
     segFilo.passo(dt);
     segScena.passo(dt);
-    segPunto.passo(dt);
+    segNascita.passo(dt);
   });
   gsap.to(avvio, { v: 1, duration: 2.2, delay: .35, ease: 'power2.inOut', onUpdate: () => segFilo.rifai() });
 
   /* dove porta il pulsante "Scopri le borse": la prima borsa ferma al centro */
   window.SCENA = {
     primaBorsa: () => stScena.start + (stScena.end - stScena.start) * ((.46 - tS) / (tE - tS)),
-    filo: () => { costruisciFili(); segFilo.rifai(); segPunto.rifai(); }      // dopo un filtro del catalogo
+    filo: () => { costruisciFili(); segFilo.rifai(); segNascita.rifai(); }      // dopo un filtro del catalogo
   };
 
   const rifai = () => {
     misura();
     ScrollTrigger.refresh();
-    segFilo.rifai(); segScena.rifai(); segPunto.rifai();
+    segFilo.rifai(); segScena.rifai(); segNascita.rifai();
   };
   if (document.fonts) document.fonts.ready.then(rifai);
   addEventListener('load', () => {

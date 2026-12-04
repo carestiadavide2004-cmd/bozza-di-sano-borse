@@ -80,35 +80,33 @@
       </div>
     </section>
 
-    <!-- 3. PUNTO DOPO PUNTO -->
-    <section class="punto" id="fatte-a-mano" data-punto aria-labelledby="titolo-punto">
-      <div class="punto-corsa">
-        <div class="punto-palco" data-punto-palco>
-          <div class="filo-posto" data-filo="punto-entra" aria-hidden="true"></div>
-          <div class="filo-posto" data-filo="punto-esce" aria-hidden="true"></div>
-          <div class="telaio" data-telaio aria-hidden="true">
-            <div class="schema"></div>
-            <div class="lavoro" data-lavoro>
-              <img src="assets/img/punto/punto-bordeaux-440.webp" width="440" height="352" alt="" loading="lazy" decoding="async">
-            </div>
-            <span class="anello" data-anello></span>
-            <span class="tiro" data-tiro></span>
-            <svg class="uncinetto" data-uncinetto viewBox="0 0 240 24" width="240" height="24">
-              <defs>
-                <linearGradient id="oro" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#EBD3A4"/><stop offset=".45" stop-color="#C5A371"/><stop offset="1" stop-color="#8A6A3C"/>
-                </linearGradient>
-              </defs>
-              <path fill="#2F221E" fill-opacity=".1" transform="translate(5 8.5)" d="M3 12c8 0 60 0 119-2.6c8-.1 10-1.5 17-1.5h84c9 0 14.5 2.2 14.5 4.7s-5.5 4.7-14.5 4.7h-84c-7 0-9-1.4-17-1.5L27 15.2Z"/>
-              <path fill="#2F221E" fill-opacity=".1" transform="translate(4 6.5)" d="M3 12c8 0 60 0 119-2.6c8-.1 10-1.5 17-1.5h84c9 0 14.5 2.2 14.5 4.7s-5.5 4.7-14.5 4.7h-84c-7 0-9-1.4-17-1.5L27 15.2Z"/>
-              <path fill="url(#oro)" d="M3.2 14.6C1 12 2.4 7.6 7 7.1c5.4-.6 9.5.9 14 1.2L122 9.1c8-.1 10-1.5 17-1.5h84c9 0 14.5 2.2 14.5 4.7s-5.5 4.7-14.5 4.7h-84c-7 0-9-1.4-17-1.5L27 15.2c-5 .1-8.5-.3-10.6-1.7-1.5-1-3.6-1.3-5.2-.3-1.3.8-.9 2.2.7 2.7 1.2.4 1.3 1.7.2 2.1-3.3 1.2-6.9-.8-8.9-3.4Z"/>
-              <path fill="none" stroke="#FFF3D6" stroke-opacity=".7" stroke-width=".8" stroke-linecap="round" d="M26 9.6h92M142 9.3h78"/>
-            </svg>
+    <!-- 3. DAL GOMITOLO ALLA BORSA -->
+    <section class="nascita" id="fatte-a-mano" data-nascita aria-labelledby="titolo-nascita">
+      <div class="nascita-corsa" data-nascita-corsa>
+        <div class="nascita-palco" data-nascita-palco>
+          <div class="filo-posto" data-filo="nascita-entra" aria-hidden="true"></div>
+          <div class="filo-posto" data-filo="nascita-esce" aria-hidden="true"></div>
+          <div class="disegno" data-disegno>
+            <span class="fatta-ombra" data-fatta-ombra aria-hidden="true"></span>
+            <img class="fatta" data-fatta src="assets/img/scena/bordeaux-filo-dorato-560.webp"
+                 srcset="assets/img/scena/bordeaux-filo-dorato-360.webp 360w, assets/img/scena/bordeaux-filo-dorato-560.webp 560w, assets/img/scena/bordeaux-filo-dorato-644.webp 644w"
+                 sizes="(max-width: 899px) 76vw, 600px" width="644" height="563" loading="lazy" decoding="async"
+                 alt="Clutch bordeaux all'uncinetto con fili dorati tra i punti">
+            <svg class="contorno" data-contorno aria-hidden="true"></svg>
+            <span class="gomitolo-ombra" data-gomitolo-ombra aria-hidden="true"></span>
+            <span class="tirante" data-tirante aria-hidden="true"></span>
+            <span class="gomitolo" data-gomitolo aria-hidden="true">
+              <span class="gomitolo-giro" data-gomitolo-giro>
+                <img src="assets/img/gomitolo/gomitolo-fine.svg" width="416" height="416" alt="" loading="lazy" decoding="async">
+                <img data-strato="mezzo" src="assets/img/gomitolo/gomitolo-mezzo.svg" width="416" height="416" alt="" loading="lazy" decoding="async">
+                <img data-strato="pieno" src="assets/img/gomitolo/gomitolo-pieno.svg" width="416" height="416" alt="" loading="lazy" decoding="async">
+              </span>
+            </span>
           </div>
-          <h2 class="titolo-punto" id="titolo-punto"><span>Punto</span> <span>dopo</span> <span>punto</span></h2>
+          <h2 class="titolo-nascita" id="titolo-nascita"><span>Dal gomitolo</span> <span>alla borsa</span></h2>
         </div>
       </div>
-      <div class="punto-parole">
+      <div class="nascita-parole">
         <div class="cucitura" aria-hidden="true"></div>
         <p class="descrizione" data-descrizione data-entra>Diamo vita a borse artigianali realizzate interamente a mano con la tecnica dell'uncinetto. Con l'utilizzo di filati, colori e materiali diversi, creiamo tanti modelli, dalle forme più classiche a quelle più originali e moderne. Ogni creazione è frutto di cura, creatività e passione, per offrire borse uniche che uniscono artigianalità e stile.</p>
       </div>
@@ -235,6 +233,7 @@
   <script src="config.js?v=202612040151" defer></script>
   <script src="assets/js/lib/gsap.min.js?v=3.15.1" defer></script>
   <script src="assets/js/lib/ScrollTrigger.min.js?v=3.15.1" defer></script>
+  <script src="assets/js/sagoma.js?v=202612040151" defer></script>
   <script src="assets/js/main.js?v=202612040151" defer></script>
   <script src="assets/js/scene.js?v=202612040151" defer></script>
 </body>

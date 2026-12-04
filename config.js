@@ -181,6 +181,14 @@ window.SITO = {
       ]
     },
     {
+      borsa: "clutch-bordeaux-filo-dorato",
+      ritaglio: "bordeaux-filo-dorato", misure: [360, 560, 644], larga: 644, alta: 563,
+      didascalie: [
+        { testo: "Bordo|intrecciato", punto: [84, 19], telefono: [104, -7], computer: [112, 6],  lato: "dx" },
+        { testo: "Filo|dorato",       punto: [23, 15], telefono: [-3, -4],  computer: [-12, 32], lato: "sx" }
+      ]
+    },
+    {
       borsa: "clutch-nera-paillettes",
       ritaglio: "nera-paillettes", misure: [360, 560, 606], larga: 606, alta: 546,
       didascalie: [
@@ -194,14 +202,6 @@ window.SITO = {
       didascalie: [
         { testo: "Manici|ad arco",     punto: [40, 9],  telefono: [0, -1],   computer: [-11, 32],  lato: "sx" },
         { testo: "Cuore|con perlina",  punto: [82, 47], telefono: [104, -1], computer: [114, 50], lato: "dx" }
-      ]
-    },
-    {
-      borsa: "clutch-bordeaux-filo-dorato",
-      ritaglio: "bordeaux-filo-dorato", misure: [360, 560, 644], larga: 644, alta: 563,
-      didascalie: [
-        { testo: "Bordo|intrecciato", punto: [84, 19], telefono: [104, -7], computer: [112, 6],  lato: "dx" },
-        { testo: "Filo|dorato",       punto: [23, 15], telefono: [-3, -4],  computer: [-12, 32], lato: "sx" }
       ]
     }
   ]
