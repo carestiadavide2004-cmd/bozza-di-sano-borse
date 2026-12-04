@@ -35,7 +35,7 @@
 ## Movimenti
 Si muovono solo `transform`, `opacity` e `clip-path`.
 1. Il filo che si srotola.
-2. Punto dopo punto.
+2. Dal gomitolo alla borsa: il gomitolo si srotola, il filo disegna il contorno vero della clutch bordeaux, poi la borsa si riempie riga dopo riga.
 3. Le borse entrano in scena.
 4. Entrate delicate di foto e testi.
 

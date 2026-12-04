@@ -19,7 +19,6 @@ Una riga per scelta: cosa ho deciso e perché.
 - Scontorno: provati due modelli in locale (isnet e birefnet). Uso birefnet, perché i bordi dei punti sono netti anche su fondo scuro.
 - Borse della scena: ocra con frange, marrone con anelli, nera con paillettes, shopper con cuore, bordeaux con filo dorato. Insieme mostrano tutti i dettagli richiesti.
 - La borsa con il ciondolo a cuore non è nella scena: una foglia copre il suo angolo, quindi non si scontorna bene.
-- Primo piano del punto: ritagliato dalla clutch bordeaux, con le righe raddrizzate. È lo stesso colore del filo.
 
 ## Grafica
 - Foto di apertura: la clutch bordeaux. Ha molto muro libero per il nome e dà il colore al filo.
