@@ -51,12 +51,7 @@
     }
   }
 
-  $$('[data-legale]').forEach(n => {
-    const v = (S.legale || {})[n.dataset.legale];
-    if (v) { n.textContent = v; n.classList.remove('da-inserire'); }
-  });
-  const datiMancanti = !S.legale || !S.legale.titolare || !S.legale.piva || !S.legale.sede || !S.legale.email;
-  if (!datiMancanti) $$('.piede-dati strong').forEach(n => n.remove());
+  scrivi('[data-anno]', String(new Date().getFullYear()));
 
   const insta = $('[data-instagram]');
   if (insta && S.instagram) {

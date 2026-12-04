@@ -14,14 +14,14 @@ window.SITO = {
   descrizione: "Diamo vita a borse artigianali realizzate interamente a mano con la tecnica dell'uncinetto. Con l'utilizzo di filati, colori e materiali diversi, creiamo tanti modelli, dalle forme più classiche a quelle più originali e moderne. Ogni creazione è frutto di cura, creatività e passione, per offrire borse uniche che uniscono artigianalità e stile.",
 
   /* ---------- CONTATTI ---------- */
-  whatsapp: "393240806426",                 // PROVVISORIO (numero di Davide). Formato: 39 + numero, senza spazi
+  whatsapp: "393516820532",                 // numero della cliente. Formato: 39 + numero, senza spazi
   instagram: "",                            // esempio: "https://www.instagram.com/nomeprofilo". Se è vuoto non compare
 
   /* Messaggi già scritti. {NOME} diventa il nome della borsa */
   messaggioBorsa: 'Ciao! Ho visto sul sito la borsa "{NOME}" e vorrei qualche informazione.',
   messaggioGenerale: "Ciao! Ho visto il sito e vorrei qualche informazione sulle borse.",
 
-  /* ---------- DATI LEGALI (da inserire) ---------- */
+  /* ---------- DATI LEGALI (da inserire): compaiono in privacy.html ---------- */
   legale: {
     titolare: "",                           // nome e cognome oppure ragione sociale
     piva: "",                               // partita IVA (o codice fiscale)

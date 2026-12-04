@@ -398,18 +398,14 @@ h1 .riga--corsiva { font-style: italic; color: var(--bordeaux); margin-left: .52
 /* =========================================================
    PIEDE
    ========================================================= */
-.piede { background: var(--grana-scura), var(--bordeaux-scuro); color: #EBD9C6; padding: 0 var(--m) 46px; font-size: .9375rem; }
-.piede .cucitura { color: var(--cipria); opacity: .4; margin-bottom: 40px; }
-.piede-nome { font: 400 2rem/1 var(--serif); color: var(--lino); margin-bottom: 18px; }
-.piede-dati { max-width: 46em; }
-.piede-dati span { display: inline-block; }
-.piede-link { margin-top: 10px; }
-.piede-link a { display: inline-flex; align-items: center; min-height: 46px; color: var(--lino); }
-@media (min-width: 900px) {
-  .piede { display: grid; grid-template-columns: auto 1fr auto; gap: 0 60px; align-items: baseline; }
-  .piede .cucitura { grid-column: 1 / -1; }
-  .piede-nome { margin: 0; }
+.piede {
+  background: var(--grana-scura), var(--bordeaux-scuro); color: #EBD9C6; padding: 0 var(--m) 34px; font-size: 1rem;
+  display: grid; grid-template-columns: 1fr auto auto; gap: 0 22px; align-items: center;
 }
+.piede .cucitura { grid-column: 1 / -1; color: var(--cipria); opacity: .4; margin-bottom: 30px; }
+.piede-nome { font: 400 1.7rem/1.1 var(--serif); color: var(--lino); }
+.piede-link a { display: inline-flex; align-items: center; justify-content: center; min-width: 48px; min-height: 48px; color: var(--lino); }
+@media (min-width: 900px) { .piede { gap: 0 44px; } .piede-nome { font-size: 2rem; } }
 
 /* =========================================================
    BARRA FISSA (solo telefono e tablet): figlia del body, sfondo pieno
