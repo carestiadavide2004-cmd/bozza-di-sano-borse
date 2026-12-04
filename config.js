@@ -33,6 +33,7 @@ window.SITO = {
   /* ---------- LE BORSE ----------
      id         nome breve, senza spazi: compare nel link della borsa
      nome       nome provvisorio: compare sul cartellino e nel messaggio WhatsApp
+     colore     compare nella scheda della borsa
      tipo       PROVVISORIO, lo conferma la cliente. Deve essere uno dei "tipi" qui sotto: serve ai filtri del catalogo
      prezzo     vuoto = "Prezzo su richiesta". Esempio: "45 €"
      pezzoUnico true = etichetta "Pezzo unico"
@@ -48,6 +49,7 @@ window.SITO = {
     {
       id: "shopper-marrone-cuore",
       nome: "Shopper marrone con cuore",
+      colore: "Marrone",
       tipo: "Borse a mano",
       prezzo: "", pezzoUnico: false, venduta: false,
       dettagli: ["Punti in rilievo", "Cuore all'uncinetto con perlina", "Manici ad arco"],
@@ -58,6 +60,7 @@ window.SITO = {
     {
       id: "clutch-panna-punti-rilievo",
       nome: "Clutch panna con punti in rilievo",
+      colore: "Panna",
       tipo: "Clutch",
       prezzo: "", pezzoUnico: false, venduta: false,
       dettagli: ["Color panna", "Punti in rilievo", "Manico arrotondato"],
@@ -68,6 +71,7 @@ window.SITO = {
     {
       id: "clutch-bordeaux-filo-dorato",
       nome: "Clutch bordeaux con filo dorato",
+      colore: "Bordeaux",
       tipo: "Clutch",
       prezzo: "", pezzoUnico: false, venduta: false,
       dettagli: ["Color bordeaux", "Filo dorato tra i punti", "Bordo intrecciato"],
@@ -78,6 +82,7 @@ window.SITO = {
     {
       id: "borsa-nera-tracolla",
       nome: "Borsa nera con tracolla",
+      colore: "Nero",
       tipo: "Borse a mano",
       prezzo: "", pezzoUnico: false, venduta: false,
       dettagli: ["Tracolla intrecciata", "Anelli dorati", "Fascia effetto pelliccia"],
@@ -88,6 +93,7 @@ window.SITO = {
     {
       id: "borsa-ocra-frange",
       nome: "Borsa ocra con frange",
+      colore: "Ocra",
       tipo: "Borse a mano",
       prezzo: "", pezzoUnico: false, venduta: false,
       dettagli: ["Color ocra", "Lunghe frange ai lati", "Manico intrecciato"],
@@ -98,6 +104,7 @@ window.SITO = {
     {
       id: "borsa-marrone-ciondolo-cuore",
       nome: "Borsa marrone con ciondolo a cuore",
+      colore: "Marrone",
       tipo: "Borse a mano",
       prezzo: "", pezzoUnico: false, venduta: false,
       dettagli: ["Ciondolo a cuore", "Anello dorato", "Manico intrecciato"],
@@ -108,6 +115,7 @@ window.SITO = {
     {
       id: "clutch-nera-paillettes",
       nome: "Clutch nera con paillettes",
+      colore: "Nero",
       tipo: "Clutch",
       prezzo: "", pezzoUnico: false, venduta: false,
       dettagli: ["Paillettes grandi e lucide", "Manico rivestito", "Color nero"],
@@ -118,6 +126,7 @@ window.SITO = {
     {
       id: "bauletto-marrone-anelli-dorati",
       nome: "Bauletto marrone con anelli dorati",
+      colore: "Marrone scuro",
       tipo: "Bauletti",
       prezzo: "", pezzoUnico: false, venduta: false,
       dettagli: ["Anelli dorati", "Due manici intrecciati", "Lavorazione a coste"],
@@ -128,6 +137,7 @@ window.SITO = {
     {
       id: "clutch-nera-manico",
       nome: "Clutch nera con manico",
+      colore: "Nero",
       tipo: "Clutch",
       prezzo: "", pezzoUnico: false, venduta: false,
       dettagli: ["Color nero", "Manico con bordo intrecciato", "Righe di punti regolari"],
@@ -138,6 +148,7 @@ window.SITO = {
     {
       id: "clutch-marrone-scuro-manico",
       nome: "Clutch marrone scuro con manico",
+      colore: "Marrone scuro",
       tipo: "Clutch",
       prezzo: "", pezzoUnico: false, venduta: false,
       dettagli: ["Marrone scuro", "Manico con bordo intrecciato", "Righe di punti regolari"],
@@ -148,6 +159,7 @@ window.SITO = {
     {
       id: "clutch-nera-effetto-pelliccia",
       nome: "Clutch nera effetto pelliccia",
+      colore: "Nero",
       tipo: "Clutch",
       prezzo: "", pezzoUnico: false, venduta: false,
       dettagli: ["Davanti effetto pelliccia", "Bordo intrecciato", "Color nero"],

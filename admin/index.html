@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#EFE8DC">
+  <title>Pannello – Di Sano Borse</title>
+  <script>
+    // "/admin" senza barra finale: la aggiunge, cosi' i percorsi dei file funzionano sempre
+    if (/\/admin$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search + location.hash);
+  </script>
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/figtree-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="admin.css?v=202612041600">
+</head>
+<body>
+  <p class="emulatore" data-emulatore hidden>Prova sul computer: emulatore, nessun dato vero</p>
+
+  <!-- CARICAMENTO -->
+  <div class="vista vista--centro" data-vista="carico">
+    <p class="marchio">Di Sano Borse</p>
+    <span class="rotella" aria-label="Caricamento"></span>
+  </div>
+
+  <!-- LOGIN -->
+  <main class="vista vista--centro" data-vista="login" hidden>
+    <form class="carta-login" data-login novalidate>
+      <p class="marchio">Di Sano Borse</p>
+      <h1>Pannello</h1>
+      <p class="tenue">Qui gestisci le borse del sito.</p>
+      <label class="campo">
+        <span>Email</span>
+        <input type="email" name="email" autocomplete="username" inputmode="email" required>
+      </label>
+      <label class="campo">
+        <span>Password</span>
+        <span class="campo-pw">
+          <input type="password" name="password" autocomplete="current-password" required>
+          <button type="button" class="link" data-mostra-pw aria-pressed="false">Mostra</button>
+        </span>
+      </label>
+      <p class="errore" data-login-errore role="alert"></p>
+      <button class="btn btn--pieno btn--largo" type="submit" data-login-invio>Entra</button>
+      <p class="login-sotto">
+        <button type="button" class="link" data-pw-dimenticata>Password dimenticata?</button>
+        <a class="link" href="../">Torna al sito</a>
+      </p>
+    </form>
+  </main>
+
+  <!-- ACCOUNT NON AUTORIZZATO -->
+  <main class="vista vista--centro" data-vista="vietato" hidden>
+    <div class="carta-login">
+      <p class="marchio">Di Sano Borse</p>
+      <h1>Accesso non permesso</h1>
+      <p class="tenue">Questo account non può usare il pannello. Esci ed entra con l'account giusto.</p>
+      <button class="btn btn--pieno btn--largo" type="button" data-esci>Esci</button>
+    </div>
+  </main>
+
+  <!-- PANNELLO -->
+  <div class="vista vista--app" data-vista="app" hidden>
+    <header class="testa">
+      <p class="marchio">Di Sano Borse <span>Pannello</span></p>
+      <a class="testa-link" href="../" target="_blank" rel="noopener">Vedi il sito</a>
+      <button class="testa-link" type="button" data-esci>Esci</button>
+    </header>
+
+    <nav class="schede" aria-label="Sezioni del pannello">
+      <button type="button" data-scheda="borse" aria-current="page">Borse</button>
+      <button type="button" data-scheda="scena">In scena</button>
+      <button type="button" data-scheda="tipi">Tipi</button>
+      <button type="button" data-scheda="contatti">Contatti</button>
+    </nav>
+
+    <!-- BORSE -->
+    <section class="pagina" data-pagina="borse">
+      <div class="pagina-testa">
+        <h1>Borse</h1>
+        <p class="tenue">L'ordine qui è l'ordine del catalogo. Tocca una borsa per cambiarla.</p>
+      </div>
+      <button class="btn btn--pieno btn--largo" type="button" data-nuova-borsa>+ Aggiungi una borsa</button>
+      <div class="vuoto" data-borse-vuoto hidden>
+        <p>Non ci sono ancora borse.</p>
+        <p class="tenue">Puoi caricare le 11 borse che ci sono adesso sul sito, con foto e ritagli.</p>
+        <button class="btn btn--chiaro btn--largo" type="button" data-importa>Importa le borse attuali</button>
+      </div>
+      <ol class="elenco" data-borse></ol>
+    </section>
+
+    <!-- IN SCENA -->
+    <section class="pagina" data-pagina="scena" hidden>
+      <div class="pagina-testa">
+        <h1>In scena</h1>
+        <p class="tenue">Le borse che entrano una alla volta, subito dopo l'apertura del sito. Al massimo 5.</p>
+        <p class="contatore" data-scena-conta></p>
+      </div>
+      <ol class="elenco elenco--scena" data-scena></ol>
+      <h2 class="sottotitolo">Le altre borse</h2>
+      <p class="tenue" data-scena-piena hidden>Ci sono già 5 borse in scena: togline una per metterne un'altra.</p>
+      <ol class="elenco" data-scena-altre></ol>
+    </section>
+
+    <!-- TIPI -->
+    <section class="pagina" data-pagina="tipi" hidden>
+      <div class="pagina-testa">
+        <h1>Tipi</h1>
+        <p class="tenue">Sono i filtri del catalogo, in quest'ordine. Un tipo si elimina solo se nessuna borsa lo usa.</p>
+      </div>
+      <form class="aggiungi-tipo" data-nuovo-tipo>
+        <label class="campo">
+          <span>Nuovo tipo</span>
+          <input type="text" name="nome" maxlength="40" placeholder="Esempio: Zaini" autocomplete="off" required>
+        </label>
+        <button class="btn btn--pieno" type="submit">+ Aggiungi</button>
+      </form>
+      <ol class="elenco" data-tipi></ol>
+    </section>
+
+    <!-- CONTATTI -->
+    <section class="pagina" data-pagina="contatti" hidden>
+      <div class="pagina-testa">
+        <h1>Contatti</h1>
+        <p class="tenue">Valgono per tutti i pulsanti del sito.</p>
+      </div>
+      <form class="modulo" data-contatti novalidate>
+        <label class="campo">
+          <span>Numero WhatsApp</span>
+          <input type="tel" name="whatsapp" inputmode="tel" autocomplete="off" placeholder="351 234 5678">
+          <small>Il numero del telefono con WhatsApp. Il prefisso +39 si aggiunge da solo.</small>
+        </label>
+        <label class="campo">
+          <span>Instagram</span>
+          <input type="text" name="instagram" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@nomeprofilo">
+          <small>Il nome del profilo o il link. Vuoto = il link a Instagram non compare.</small>
+        </label>
+        <p class="errore" data-contatti-errore role="alert"></p>
+        <button class="btn btn--pieno btn--largo" type="submit">Salva i contatti</button>
+      </form>
+
+      <div class="strumenti">
+        <h2 class="sottotitolo">Importa le borse attuali</h2>
+        <p class="tenue">Carica nel pannello le 11 borse che ci sono adesso sul sito, con foto, ritagli, didascalie e tipi. Da usare una volta sola.</p>
+        <button class="btn btn--chiaro btn--largo" type="button" data-importa>Importa le borse attuali</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- SCHEDA DELLA BORSA -->
+  <dialog class="foglio" data-modulo-borsa aria-labelledby="modulo-titolo">
+    <form class="foglio-dentro" data-borsa novalidate>
+      <header class="foglio-testa">
+        <h2 id="modulo-titolo" data-modulo-titolo>Nuova borsa</h2>
+        <button class="chiudi" type="button" data-chiudi-modulo aria-label="Chiudi">×</button>
+      </header>
+      <div class="foglio-corpo">
+        <fieldset class="gruppo">
+          <legend>Foto <small>da 1 a 4 · la prima va nel catalogo</small></legend>
+          <ol class="foto-griglia" data-foto></ol>
+          <label class="btn btn--chiaro btn--largo carica-foto" data-carica-foto>
+            + Aggiungi foto
+            <input type="file" accept="image/*" multiple data-file>
+          </label>
+          <p class="tenue piccolo">Le foto vengono rimpicciolite e salvate in WebP. Data, telefono e posizione GPS vengono tolti.</p>
+        </fieldset>
+
+        <label class="campo">
+          <span>Nome</span>
+          <input type="text" name="nome" maxlength="80" required autocomplete="off">
+        </label>
+        <label class="campo">
+          <span>Tipo</span>
+          <select name="tipo" required data-tipo></select>
+        </label>
+        <label class="campo">
+          <span>Colore</span>
+          <input type="text" name="colore" maxlength="40" autocomplete="off" placeholder="Esempio: Bordeaux">
+        </label>
+        <label class="campo">
+          <span>Breve descrizione <small>facoltativa</small></span>
+          <textarea name="descrizione" maxlength="400" rows="3" placeholder="Una riga per ogni dettaglio"></textarea>
+        </label>
+        <label class="campo">
+          <span>Prezzo <small>facoltativo</small></span>
+          <span class="campo-euro"><input type="text" name="prezzo" inputmode="decimal" autocomplete="off" placeholder="45"><b aria-hidden="true">€</b></span>
+          <small>Se lo lasci vuoto il sito scrive «Prezzo su richiesta».</small>
+        </label>
+
+        <fieldset class="gruppo">
+          <legend>Stato</legend>
+          <div class="pastiglie">
+            <label><input type="radio" name="stato" value="disponibile" checked><span>Disponibile</span></label>
+            <label><input type="radio" name="stato" value="pezzo-unico"><span>Pezzo unico</span></label>
+            <label><input type="radio" name="stato" value="venduta"><span>Venduta</span></label>
+            <label><input type="radio" name="stato" value="su-ordinazione"><span>Su ordinazione</span></label>
+          </div>
+        </fieldset>
+
+        <label class="interruttore">
+          <input type="checkbox" name="visibile" checked>
+          <span class="interruttore-segno" aria-hidden="true"></span>
+          <span><b>Mostra sul sito</b><small>Spento = la borsa è nascosta, ma resta qui.</small></span>
+        </label>
+
+        <p class="errore" data-modulo-errore role="alert"></p>
+        <button class="btn btn--rosso btn--largo elimina" type="button" data-elimina-borsa hidden>Elimina la borsa</button>
+      </div>
+      <footer class="foglio-piede">
+        <button class="btn btn--pieno btn--largo" type="submit" data-salva-borsa>Salva</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- SCONTORNO -->
+  <dialog class="foglio" data-scontorno aria-labelledby="scontorno-titolo">
+    <div class="foglio-dentro">
+      <header class="foglio-testa">
+        <h2 id="scontorno-titolo">Borsa in scena</h2>
+        <button class="chiudi" type="button" data-chiudi-scontorno aria-label="Chiudi">×</button>
+      </header>
+      <div class="foglio-corpo">
+        <p class="tenue" data-scontorno-nome></p>
+        <div class="scegli-foto" data-scontorno-foto></div>
+        <div class="palcoscenico" data-palcoscenico>
+          <img data-scontorno-img alt="">
+          <div class="lavoro" data-lavoro hidden>
+            <span class="rotella"></span>
+            <p data-lavoro-testo>Preparo…</p>
+            <span class="barra-avanza"><i data-lavoro-barra></i></span>
+          </div>
+        </div>
+        <p class="tenue piccolo" data-scontorno-aiuto>«Scontorna» toglie lo sfondo dentro questo telefono. La prima volta scarica circa 60 MB: meglio con il Wi-Fi. Poi ci vogliono circa 20 secondi.</p>
+        <p class="errore" data-scontorno-errore role="alert"></p>
+      </div>
+      <footer class="foglio-piede">
+        <button class="btn btn--pieno btn--largo" type="button" data-fai-scontorno>Scontorna</button>
+        <button class="btn btn--pieno btn--largo" type="button" data-conferma-ritaglio hidden>Va bene, salva</button>
+        <button class="btn btn--chiaro btn--largo" type="button" data-usa-cornice>Usa la foto con la cornice</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- DIDASCALIE -->
+  <dialog class="foglio" data-didascalie aria-labelledby="didascalie-titolo">
+    <div class="foglio-dentro">
+      <header class="foglio-testa">
+        <h2 id="didascalie-titolo">Didascalie</h2>
+        <button class="chiudi" type="button" data-chiudi-didascalie aria-label="Chiudi">×</button>
+      </header>
+      <div class="foglio-corpo">
+        <p class="tenue" data-didascalie-aiuto>Tocca la foto nel punto del dettaglio, poi scrivi un testo breve. Al massimo 2.</p>
+        <div class="tocca" data-tocca>
+          <img data-didascalie-img alt="">
+        </div>
+        <ol class="didascalie" data-didascalie-elenco></ol>
+        <button class="btn btn--chiaro btn--largo" type="button" data-aggiungi-didascalia>+ Aggiungi una didascalia</button>
+        <p class="errore" data-didascalie-errore role="alert"></p>
+      </div>
+      <footer class="foglio-piede">
+        <button class="btn btn--pieno btn--largo" type="button" data-salva-didascalie>Salva le didascalie</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- CONFERMA -->
+  <dialog class="conferma" data-conferma aria-labelledby="conferma-titolo">
+    <h2 id="conferma-titolo" data-conferma-titolo></h2>
+    <p data-conferma-testo></p>
+    <p class="conferma-azioni">
+      <button class="btn btn--chiaro" type="button" data-conferma-no>Annulla</button>
+      <button class="btn btn--rosso" type="button" data-conferma-si>Conferma</button>
+    </p>
+  </dialog>
+
+  <p class="avviso" data-avviso role="status" aria-live="polite"></p>
+
+  <script type="module" src="admin.js?v=202612041600"></script>
+</body>
+</html>

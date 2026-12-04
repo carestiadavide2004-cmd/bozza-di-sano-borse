@@ -84,3 +84,9 @@ il ricciolo del filo (ora si incrocia come un filo vero), la foto dell'apertura 
 - Dopo il modello tengo solo il pezzo più grande della maschera (la borsa) e i pezzi dentro il suo riquadro: così spariscono fiori e vasi staccati.
 - Prova sulle 11 foto (Chromium sul computer, circa 6 secondi a foto): 10 pulite, bordi netti anche su frange e paillettes. La borsa marrone con il ciondolo a cuore tiene il vaso e i fiori, che nella foto toccano la borsa: per lei serve "Usa la foto con la cornice". Foglio di prova: `_controllo/scontorno-11-foto.jpg`.
 - WebP: se il browser non sa salvare in WebP (alcuni iPhone), il pannello usa libwebp (jSquash, Apache 2.0, 280 KB), caricato solo in quel caso.
+- Pannello in 4 schede: Borse, In scena, Tipi, Contatti. Le modifiche si vedono subito (lettura in tempo reale) e ogni scrittura conta come fatta solo quando il server risponde.
+- Le foto vengono ridisegnate su una tela: così spariscono tutti i metadati, compresa la posizione GPS. Foto grande: lato lungo 1600 px, sotto i 250 KB. Miniatura: lato corto 480 px, sotto gli 88 KB.
+- Ogni borsa ha un ID leggibile ricavato dal nome (es. `borsa-ocra-frange`): serve per il link diretto `#borsa-<id>`. Le borse importate tengono il loro ID di adesso, così i link già mandati funzionano ancora.
+- Per mettere una borsa in scena serve prima il ritaglio: se manca, l'interruttore apre subito lo scontorno.
+- Didascalie: lei tocca solo il punto del dettaglio. La posizione della scritta la calcola il sito. Le 5 borse importate tengono le posizioni sistemate a mano (campi tx, ty, cx, cy), finché lei non sposta il punto.
+- Importa: le borse importate ricordano anche il nome dei file già nel sito (`fotoSito`, `ritaglioSito`). Così il sito pubblico mostra le foto nitide di adesso, in più misure. Se lei cambia la prima foto o rifà lo scontorno, il sito passa alle foto nuove di Firestore.
