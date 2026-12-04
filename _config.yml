@@ -1,0 +1,6 @@
+# GitHub Pages: questi file restano nel repository ma non finiscono online
+exclude:
+  - PROGRESSO.md
+  - DECISIONI.md
+  - DIREZIONE.md
+  - README.md
