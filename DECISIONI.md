@@ -25,3 +25,13 @@ Una riga per scelta: cosa ho deciso e perché.
 - Foto di apertura: la clutch bordeaux. Ha molto muro libero per il nome e dà il colore al filo.
 - Font: Sorts Mill Goudy (titoli), Figtree (testi), La Belle Aurore (solo cartellini).
 - GSAP e ScrollTrigger 3.15.1 sono copiati in `assets/js/lib/`.
+
+## Pagina ed effetti
+- Le sezioni si agganciano con `position: sticky`. Lo scorrimento non viene mai bloccato.
+- Le borse entrano da sinistra girate di lato, si fermano di fronte ed escono a destra. Lo spessore è fatto con poche copie scure del ritaglio.
+- Da Nova Pod ho preso solo due cose: il movimento che segue il dito con un piccolo ritardo, e l'ombra morbida.
+- Il pulsante "Scopri le borse" porta alla prima borsa in scena. Il link "Le borse" porta al catalogo.
+- Ogni borsa ha un indirizzo suo (esempio: `#borsa-borsa-ocra-frange`). La cliente può mandare il link di una borsa precisa.
+- Il tasto indietro del telefono chiude prima la foto, poi la scheda.
+- Con il movimento ridotto, o se GSAP non si carica, tutto resta fermo e visibile.
+- La barra fissa del telefono ha due pulsanti: "Le borse" e "WhatsApp".

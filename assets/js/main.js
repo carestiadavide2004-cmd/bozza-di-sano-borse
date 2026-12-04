@@ -1,0 +1,355 @@
+/* =========================================================
+   main.js – testi, catalogo, scheda della borsa, WhatsApp
+   Legge tutto da config.js. Gli effetti stanno in scene.js.
+   ========================================================= */
+(() => {
+  const S = window.SITO;
+  if (!S) return;
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const el = (tag, classe, testo) => {
+    const n = document.createElement(tag);
+    if (classe) n.className = classe;
+    if (testo != null) n.textContent = testo;
+    return n;
+  };
+  const fermo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const borsa = id => S.borse.find(b => b.id === id);
+
+  /* ---------- WHATSAPP ---------- */
+  const numeroWA = () => {
+    const n = String(S.whatsapp || '').replace(/\D/g, '');
+    return n.length === 12 && n.startsWith('39') ? n : '39' + n;   // sempre 39 + numero
+  };
+  const linkWA = testo => `https://wa.me/${numeroWA()}?text=${encodeURIComponent(testo)}`;
+  const messaggioBorsa = b => S.messaggioBorsa.replace('{NOME}', b.nome);
+
+  $$('[data-wa="generale"]').forEach(a => {
+    a.href = linkWA(S.messaggioGenerale);
+    a.target = '_blank';
+    a.rel = 'noopener';
+  });
+
+  /* ---------- TESTI DA CONFIG ---------- */
+  const scrivi = (sel, testo) => { if (testo) $$(sel).forEach(n => { if (n.textContent !== testo) n.textContent = testo; }); };
+  scrivi('[data-nome]', S.nome);
+  scrivi('[data-sottotitolo]', S.sottotitolo);
+  scrivi('[data-descrizione]', S.descrizione);
+
+  const h1 = $('[data-nome-grande]');
+  if (h1) {
+    let righe = (S.nomeRighe || []).filter(Boolean);
+    if (!righe.length) {
+      const parole = S.nome.split(/\s+/);
+      righe = parole.length > 1 ? [parole.slice(0, -1).join(' '), parole[parole.length - 1]] : [S.nome];
+    }
+    if (righe.join(' ') !== h1.textContent.trim().replace(/\s+/g, ' ')) {
+      h1.replaceChildren(...righe.flatMap((r, i) => [
+        el('span', 'riga' + (i === righe.length - 1 && i > 0 ? ' riga--corsiva' : ''), r), document.createTextNode(' ')
+      ]));
+    }
+  }
+
+  $$('[data-legale]').forEach(n => {
+    const v = (S.legale || {})[n.dataset.legale];
+    if (v) { n.textContent = v; n.classList.remove('da-inserire'); }
+  });
+  const datiMancanti = !S.legale || !S.legale.titolare || !S.legale.piva || !S.legale.sede || !S.legale.email;
+  if (!datiMancanti) $$('.piede-dati strong').forEach(n => n.remove());
+
+  const insta = $('[data-instagram]');
+  if (insta && S.instagram) {
+    const u = S.instagram.trim();
+    insta.href = /^https?:\/\//.test(u) ? u : 'https://www.instagram.com/' + u.replace(/^@/, '');
+    insta.hidden = false;
+  }
+
+  /* ---------- FOTO ---------- */
+  const cartella = 'assets/img/borse/';
+  const srcset = (base, nome, misure) => misure.map(w => `${base}${nome}-${w}.webp ${w}w`).join(', ');
+  const piuGrande = misure => misure[misure.length - 1];
+  const prezzo = b => (b.prezzo && String(b.prezzo).trim()) || 'Prezzo su richiesta';
+  const stato = b => (b.venduta ? 'Venduta' : b.pezzoUnico ? 'Pezzo unico' : '');
+
+  /* ---------- CATALOGO ---------- */
+  const griglia = $('[data-griglia]');
+  const pendenze = [-1.6, 1.2, -0.9, 1.5, -1.3, 0.8, -1.1];
+  const VIA_SPAGO = 'M17 60C10 46 6 30 12 17c2-5 6-8 10-9M18 60C20 48 25 38 26 27c.6-7-1-13-4-19';
+  const SPAGO = '<svg class="spago" viewBox="0 0 54 62" aria-hidden="true"><g fill="none" stroke-linecap="round">' +
+    `<path d="${VIA_SPAGO}" stroke="#2F221E" stroke-opacity=".28" stroke-width="2.2" transform="translate(1 1.6)"/>` +
+    `<path d="${VIA_SPAGO}" stroke="#B08D5E" stroke-width="1.9"/>` +
+    `<path d="${VIA_SPAGO}" stroke="#E6CFA4" stroke-width=".8" stroke-dasharray="2.2 3"/></g>` +
+    '<circle cx="22" cy="8" r="4.2" fill="#B08D5E"/><path d="M19.3 6.7l5 2.8M20.1 10.1l3.8-4.4" stroke="#E6CFA4" stroke-width=".9" stroke-linecap="round"/></svg>';
+
+  if (griglia) {
+    griglia.replaceChildren(...S.borse.map((b, i) => {
+      const li = el('li', 'carta' + (b.formato ? ` carta--${b.formato}` : '') + (b.venduta ? ' carta--venduta' : ''));
+      li.dataset.entra = '';
+      const a = el('a');
+      a.href = `#borsa-${b.id}`;
+      a.dataset.borsa = b.id;
+      const foto = el('span', 'carta-foto');
+      foto.style.setProperty('--fuoco', b.fuoco || '50% 60%');
+      foto.style.setProperty('--zoom', b.zoom || 1);
+      const img = el('img');
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.width = b.larga; img.height = b.alta;
+      img.sizes = b.formato ? '(max-width: 599px) 94vw, (max-width: 899px) 64vw, 46vw' : '(max-width: 599px) 50vw, (max-width: 899px) 31vw, 23vw';
+      img.srcset = srcset(cartella, b.foto, b.misure);
+      img.src = `${cartella}${b.foto}-${b.misure[0]}.webp`;
+      img.alt = b.alt || b.nome;
+      foto.append(img);
+      if (stato(b)) foto.append(el('span', 'stato' + (b.venduta ? ' stato--venduta' : ''), stato(b)));
+      const tag = el('span', 'cartellino');
+      tag.style.setProperty('--inclina', pendenze[i % pendenze.length] + 'deg');
+      tag.innerHTML = SPAGO + '<span class="occhiello"></span>';
+      tag.append(el('span', 'cartellino-nome', b.nome), el('span', 'cartellino-prezzo', prezzo(b)));
+      a.append(foto, tag);
+      li.append(a);
+      return li;
+    }));
+  }
+
+  /* ---------- SCHEDA ---------- */
+  const scheda = $('[data-scheda]');
+  const foglio = $('.scheda-foglio', scheda);
+  const zoom = $('[data-zoom]');
+  const area = $('[data-zoom-area]');
+  const zoomImg = $('[data-zoom-img]');
+  let aperta = null;
+  let ultimoFuoco = null;
+
+  const riempi = b => {
+    const img = $('[data-scheda-img]');
+    img.removeAttribute('src'); img.removeAttribute('srcset');
+    img.alt = b.alt || b.nome;
+    img.width = b.larga; img.height = b.alta;
+    img.style.setProperty('--fuoco', b.fuoco || '50% 60%');
+    img.sizes = '(max-width: 899px) 100vw, 580px';
+    img.srcset = srcset(cartella, b.foto, b.misure);
+    img.src = `${cartella}${b.foto}-${piuGrande(b.misure)}.webp`;
+    $('[data-scheda-nome]').textContent = b.nome;
+    $('[data-scheda-dettagli]').replaceChildren(...(b.dettagli || []).map(d => el('li', '', d)));
+    $('[data-scheda-prezzo]').textContent = prezzo(b);
+    const st = $('[data-scheda-stato]');
+    st.hidden = !stato(b);
+    st.textContent = stato(b);
+    st.classList.toggle('stato--venduta', !!b.venduta);
+    $('[data-scheda-wa]').href = linkWA(messaggioBorsa(b));
+    $('[data-apri-foto]').href = `#borsa-${b.id}/foto`;
+    foglio.scrollTop = 0;
+    $('.scheda-testo', scheda).scrollTop = 0;
+  };
+
+  /* L'indirizzo comanda: #borsa-id apre la scheda, #borsa-id/foto apre lo zoom.
+     Cosi' il tasto "indietro" del telefono chiude prima la foto e poi la scheda. */
+  const leggi = () => {
+    const m = /^#borsa-([a-z0-9-]+)(\/foto)?$/.exec(location.hash);
+    const b = m && borsa(m[1]);
+    return b ? { b, foto: !!m[2] } : null;
+  };
+
+  const aggiorna = () => {
+    const r = leggi();
+    if (!r) {
+      chiudiZoom();
+      if (scheda.open) scheda.close();
+      return;
+    }
+    if (aperta !== r.b.id) { riempi(r.b); aperta = r.b.id; }
+    if (!scheda.open) {
+      ultimoFuoco = document.activeElement;
+      document.documentElement.classList.add('bloccato');
+      scheda.showModal();
+    }
+    r.foto ? apriZoom(r.b) : chiudiZoom();
+  };
+
+  const vai = (hash, sostituisci) => {
+    const stato = { dentro: (history.state && history.state.dentro || 0) + (sostituisci ? 0 : 1) };
+    history[sostituisci ? 'replaceState' : 'pushState'](stato, '', hash);
+    aggiorna();
+  };
+  const indietro = fallback => {
+    if (history.state && history.state.dentro > 0) history.back();
+    else { history.replaceState(null, '', fallback); aggiorna(); }
+  };
+
+  addEventListener('popstate', aggiorna);
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#borsa-"]');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    vai(a.getAttribute('href'));
+  });
+
+  scheda.addEventListener('close', () => {
+    document.documentElement.classList.remove('bloccato');
+    aperta = null;
+    if (ultimoFuoco && ultimoFuoco.focus) ultimoFuoco.focus({ preventScroll: true });
+  });
+  const senzaHash = () => location.pathname + location.search;
+  scheda.addEventListener('cancel', e => {                     // tasto Esc
+    e.preventDefault();
+    const r = leggi();
+    if (r && r.foto) indietro(`#borsa-${r.b.id}`); else indietro(senzaHash());
+  });
+  $('[data-chiudi]').addEventListener('click', () => indietro(senzaHash()));
+  scheda.addEventListener('click', e => { if (e.target === scheda) indietro(senzaHash()); });
+
+  const passa = verso => {
+    const i = S.borse.findIndex(b => b.id === aperta);
+    const n = S.borse[(i + verso + S.borse.length) % S.borse.length];
+    vai(`#borsa-${n.id}`, true);
+  };
+  $('[data-prima]').addEventListener('click', () => passa(-1));
+  $('[data-dopo]').addEventListener('click', () => passa(1));
+  scheda.addEventListener('keydown', e => {
+    if (!zoom.hidden) return;
+    if (e.key === 'ArrowLeft') passa(-1);
+    if (e.key === 'ArrowRight') passa(1);
+  });
+
+  /* ---------- ZOOM A TUTTO SCHERMO ---------- */
+  const Z = { k: 1, x: 0, y: 0 };
+  const MAX = 3;
+  const dita = new Map();
+  let inizio = null;
+  let mosso = false;
+
+  const disegna = morbido => {
+    zoomImg.style.transition = morbido && !fermo ? 'transform .35s cubic-bezier(.2,.7,.2,1)' : 'none';
+    zoomImg.style.transform = `translate(${Z.x}px, ${Z.y}px) scale(${Z.k})`;
+    area.classList.toggle('vicino', Z.k > 1.02);
+  };
+  const limita = () => {
+    const w = area.clientWidth, h = area.clientHeight;
+    Z.k = Math.min(MAX, Math.max(1, Z.k));
+    Z.x = Math.min(0, Math.max(w - w * Z.k, Z.x));
+    Z.y = Math.min(0, Math.max(h - h * Z.k, Z.y));
+  };
+  const scala = (nuovo, px, py) => {                            // ingrandisce tenendo fermo il punto toccato
+    const k = Math.min(MAX, Math.max(1, nuovo));
+    Z.x = px - (px - Z.x) * (k / Z.k);
+    Z.y = py - (py - Z.y) * (k / Z.k);
+    Z.k = k;
+    limita();
+  };
+  const apriZoom = b => {
+    if (!zoom.hidden) return;
+    zoomImg.src = `${cartella}${b.foto}-${piuGrande(b.misure)}.webp`;
+    zoomImg.alt = b.alt || b.nome;
+    Object.assign(Z, { k: 1, x: 0, y: 0 });
+    disegna();
+    zoom.hidden = false;
+    $('[data-zoom-chiudi]').focus({ preventScroll: true });
+  };
+  function chiudiZoom() {
+    if (zoom.hidden) return;
+    zoom.hidden = true;
+    dita.clear();
+    zoomImg.removeAttribute('src');
+    $('[data-apri-foto]').focus({ preventScroll: true });
+  }
+  $('[data-zoom-chiudi]').addEventListener('click', () => {
+    const r = leggi();
+    indietro(r ? `#borsa-${r.b.id}` : senzaHash());
+  });
+
+  const punto = e => { const r = area.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  const due = () => {
+    const [a, b] = [...dita.values()];
+    return { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  };
+  area.addEventListener('pointerdown', e => {
+    area.setPointerCapture(e.pointerId);
+    dita.set(e.pointerId, punto(e));
+    if (dita.size === 1) { mosso = false; inizio = { ...punto(e), zx: Z.x, zy: Z.y }; }
+    if (dita.size === 2) { mosso = true; inizio = { ...due(), k: Z.k }; }
+  });
+  area.addEventListener('pointermove', e => {
+    if (!dita.has(e.pointerId)) return;
+    dita.set(e.pointerId, punto(e));
+    if (dita.size === 2) {
+      const p = due();
+      scala(inizio.k * p.d / inizio.d, p.x, p.y);
+      disegna();
+    } else if (dita.size === 1 && inizio && inizio.zx != null) {
+      const p = punto(e);
+      const dx = p.x - inizio.x, dy = p.y - inizio.y;
+      if (Math.hypot(dx, dy) > 8) mosso = true;
+      if (Z.k > 1.02 && mosso) { Z.x = inizio.zx + dx; Z.y = inizio.zy + dy; limita(); disegna(); }
+    }
+  });
+  const su = e => {
+    if (!dita.has(e.pointerId)) return;
+    const p = punto(e);
+    dita.delete(e.pointerId);
+    if (e.type === 'pointerup' && !mosso && dita.size === 0) {
+      scala(Z.k > 1.02 ? 1 : 2.4, p.x, p.y);
+      disegna(true);
+    }
+    if (dita.size === 1) { const q = [...dita.values()][0]; inizio = { ...q, zx: Z.x, zy: Z.y }; }
+    if (dita.size === 0) inizio = null;
+  };
+  area.addEventListener('pointerup', su);
+  area.addEventListener('pointercancel', su);
+  area.addEventListener('wheel', e => {
+    e.preventDefault();
+    const p = punto(e);
+    scala(Z.k * Math.exp(-e.deltaY * 0.0022), p.x, p.y);
+    disegna();
+  }, { passive: false });
+
+  aggiorna();                                                    // link diretto a una borsa
+
+  /* ---------- SALTI NELLA PAGINA ---------- */
+  const velo = $('[data-velo]');
+  const salta = y => {
+    if (fermo) { scrollTo(0, y); return; }
+    velo.classList.add('su');
+    setTimeout(() => {
+      scrollTo({ top: y, behavior: 'instant' });
+      setTimeout(() => velo.classList.remove('su'), 140);
+    }, 290);
+  };
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-vai]');
+    if (!a) return;
+    const id = a.dataset.vai;
+    const sez = document.getElementById(id);
+    if (!sez) return;
+    e.preventDefault();
+    const alto = sez.getBoundingClientRect().top + scrollY;
+    if (id === 'scena' && window.SCENA && window.SCENA.primaBorsa && !fermo) {
+      scrollTo({ top: window.SCENA.primaBorsa(), behavior: 'smooth' });
+    } else {
+      salta(alto);
+    }
+  });
+
+  /* ---------- TESTATA (computer) ---------- */
+  const testata = $('[data-testata]');
+  if (testata) {
+    new IntersectionObserver(([v]) => testata.classList.toggle('piena', !v.isIntersecting), { rootMargin: '-90px 0px 0px' })
+      .observe($('[data-apertura]'));
+  }
+
+  /* ---------- ENTRATE DELICATE ---------- */
+  const entrate = $$('[data-entra]');
+  if (fermo || !('IntersectionObserver' in window)) entrate.forEach(n => n.classList.add('entrato'));
+  else {
+    const io = new IntersectionObserver(voci => {
+      voci.filter(v => v.isIntersecting).forEach((v, i) => {
+        v.target.style.setProperty('--i', Math.min(i, 4));
+        v.target.classList.add('entrato');
+        io.unobserve(v.target);
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    entrate.forEach(n => io.observe(n));
+  }
+
+  window.SITO_AIUTI = { $, $$, el, srcset, piuGrande, borsa, fermo };
+})();

@@ -84,7 +84,7 @@ if __name__ == "__main__":
         h = round(r.height * 260 / r.width)
         sag = np.array(r.resize((260, h), Image.LANCZOS)).astype(np.float64)
         media = (sag[..., :3] * sag[..., 3:]).sum((0, 1)) / sag[..., 3].sum()
-        sag[..., :3] = sag[..., :3] * .30 + media * .16
+        sag[..., :3] = sag[..., :3] * .44 + media * .12
         f = os.path.join(USCITA, f"{dest}-sagoma.webp")
         Image.fromarray(sag.astype(np.uint8), "RGBA").save(f, "WEBP", quality=60, alpha_quality=70, method=6)
         print(f"{dest:24s} ritaglio x {x0}-{x1}  y {y0}-{y1}  ->  {' | '.join(fatte)} | sagoma {os.path.getsize(f)//1024}KB")
