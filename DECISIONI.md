@@ -102,3 +102,10 @@ il ricciolo del filo (ora si incrocia come un filo vero), la foto dell'apertura 
 - Suggerimenti: le scritte già usate nelle altre borse, prese dai dati che il pannello ha già (nessuna raccolta in più).
 - **Limite delle 1000 espressioni di Firestore**: le prove hanno mostrato che una borsa importata con 2 didascalie superava il limite a ogni modifica (già con le regole di prima: sul database vero la cliente avrebbe avuto «Permesso negato»). Soluzione senza togliere controlli: campi a gruppi, alla nascita si controlla tutto, nelle modifiche solo i gruppi cambiati; `importa.js` salva le didascalie a parte. Non ho cambiato il formato dei dati, perché le 11 borse sono già nel database vero.
 - Nell'emulatore, una modifica rifiutata risulta sempre «limite raggiunto» (anche con le regole di prima): il risultato è lo stesso, rifiutata. I controlli sui valori sbagliati sono provati anche alla creazione, dove l'emulatore dà il rifiuto normale.
+
+## Testi delle sezioni (4/12/2026)
+- Documento `impostazioni/testi`, letto con la stessa richiesta dei contatti (dopo il primo scorrimento). Vuoto o Firestore muto = testi di `config.js`.
+- Campi: titolo e testo di ogni sezione sotto l'apertura. I titoli in due parti (normale + corsivo bordeaux) sono due campi. «Borse in scena» ha solo il titolo: sul telefono un testo in più coprirebbe le borse. Nella chiusura ho aggiunto una frase facoltativa (vuota = non compare).
+- Limiti scelti provando testi realistici lunghi al massimo a 390 e 1440 px. Rete di sicurezza: `adattaTitoli` rimpicciolisce un titolo solo se una riga non entra (con i testi originali non cambia niente). Il titolo della scena sul telefono lascia libero lo spazio del pulsante menu (`right: 72px`).
+- Sicurezza: solo `textContent` sul sito, regole che rifiutano `<` e `>`, il pannello toglie `<`, `>` e gli a capo.
+- `leggiConfig` spostato in `admin/config-sito.js` (lo usano importa.js e testi.js).

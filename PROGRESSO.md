@@ -63,3 +63,9 @@ Prove fatte (tutte sull'emulatore, utenti finti): 10 prove delle regole, prova c
 - [x] Regole: `statoTesto` + gruppi per il limite delle 1000 espressioni (14 prove sull'emulatore). **Da ripubblicare a mano.**
 - [x] `importa.js`: didascalie in un secondo salvataggio
 - [x] Prova `prova-stato.mjs` (13 controlli giusti), DATI.md, ISTRUZIONI-PANNELLO.md
+
+## Sesta richiesta: scheda «Testi» — fatto
+- [x] Scheda Testi nel pannello: 10 campi, contatore, limite, «Ripristina il testo originale»
+- [x] Sito: testi da Firestore insieme ai contatti, ripiego su config.js, solo testo
+- [x] Regole `impostazioni/testi` (18 prove sull'emulatore). **Da ripubblicare a mano.**
+- [x] Prova `prova-testi.mjs`: pannello a 390, sito a 390 e 1440 con ogni testo al massimo

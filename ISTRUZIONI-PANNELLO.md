@@ -70,6 +70,17 @@ Per spostare un punto, tocca la didascalia e poi un altro punto della foto.
 Nella scheda **Tipi** puoi aggiungere un tipo nuovo (per esempio «Zaini»), rinominarlo o cambiarne l'ordine.
 Un tipo si può eliminare solo se nessuna borsa lo usa.
 
+## Testi del sito
+
+Nella scheda **Testi** cambi i titoli e i testi delle sezioni: Borse in scena, Dal gomitolo alla borsa (con la tua descrizione), Catalogo e Chiusura.
+
+1. Scrivi nel campo. Sotto vedi quanti caratteri hai usato, per esempio «12 / 18»: oltre il limite non si può scrivere, così sul telefono il sito resta in ordine.
+2. Tocca **Salva i testi**. Sul sito li vedi la prossima volta che apri la pagina.
+
+Per tornare al testo di prima, tocca **Ripristina il testo originale** sotto il campo, poi **Salva i testi**.
+Anche se cancelli tutto un campo, il sito rimette il testo originale.
+Il nome del sito e i testi della prima schermata non si cambiano da qui: chiedi a Davide.
+
 ## Contatti
 
 Nella scheda **Contatti** scrivi il numero WhatsApp e il tuo profilo Instagram, poi tocca **Salva i contatti**.

@@ -50,7 +50,41 @@
   const scrivi = (sel, testo) => { if (testo) $$(sel).forEach(n => { if (n.textContent !== testo) n.textContent = testo; }); };
   scrivi('[data-nome]', S.nome);
   scrivi('[data-sottotitolo]', S.sottotitolo);
-  scrivi('[data-descrizione]', S.descrizione);
+
+  /* ---------- TESTI DELLE SEZIONI: dal pannello (Firestore), altrimenti config.js ----------
+     Sempre con textContent: solo testo semplice, mai HTML */
+  const testoOriginale = k => (k === 'descrizione' ? S.descrizione : (S.testi || {})[k]) || '';
+  const scriviTesti = () => {
+    const fs = S.testiFirestore || {};
+    let cambiati = false;
+    $$('[data-testo]').forEach(n => {
+      const k = n.dataset.testo, da = typeof fs[k] === 'string' ? fs[k].replace(/\s+/g, ' ').trim() : '';
+      const v = da || testoOriginale(k);
+      if (n.textContent !== v) { n.textContent = v; cambiati = true; }
+      if (n.hasAttribute('data-facoltativo')) n.hidden = !v;
+    });
+    return cambiati;
+  };
+  /* rete di sicurezza: se una parola non entra nella riga (o il titolo della scena va a capo sul telefono),
+     il titolo si rimpicciolisce un poco invece di uscire dallo schermo */
+  const adattaTitoli = () => $$('[data-adatta]').forEach(el => {
+    el.style.fontSize = '';
+    let fs = parseFloat(getComputedStyle(el).fontSize);
+    const minimo = fs * .55;
+    const em = el.querySelector('em');
+    const righe = el.classList.contains('titolo-scena') ? (em && getComputedStyle(em).display === 'block' ? 2 : 1) : 0;
+    const troppo = () => el.scrollWidth > el.clientWidth + 1 ||
+      (righe > 0 && el.offsetHeight > righe * (parseFloat(getComputedStyle(el).lineHeight) || fs * 1.2) * 1.3);
+    while (troppo() && fs > minimo) { fs *= .94; el.style.fontSize = fs.toFixed(1) + 'px'; }
+  });
+  scriviTesti();
+  adattaTitoli();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(adattaTitoli);
+  document.addEventListener('sito:testi', () => {
+    if (!scriviTesti()) return;
+    adattaTitoli();
+    if (window.ScrollTrigger) ScrollTrigger.refresh();
+  });
 
   const h1 = $('[data-nome-grande]');
   if (h1) {
@@ -149,7 +183,7 @@
     }
   };
   let larghezza = innerWidth;
-  addEventListener('resize', () => { if (innerWidth !== larghezza) { larghezza = innerWidth; disponi(); } });
+  addEventListener('resize', () => { if (innerWidth !== larghezza) { larghezza = innerWidth; adattaTitoli(); disponi(); } });
 
   /* ---------- FILTRI DEL CATALOGO ---------- */
   const filtri = $('[data-filtri]'), conta = $('[data-conta]'), catalogo = $('#catalogo');

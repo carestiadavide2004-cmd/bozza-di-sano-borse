@@ -223,3 +223,41 @@ test('tipi e contatti: campi controllati', async () => {
   await assertFails(setDoc(doc(db, 'impostazioni/altro'), { whatsapp: '393331234567' }));
   await assertFails(deleteDoc(doc(db, 'impostazioni/contatti')));
 });
+
+/* ---------------- TESTI DELLE SEZIONI ---------------- */
+const TESTI_MAX = { scenaTitolo: 12, scenaCorsivo: 16, nascitaRiga1: 16, nascitaRiga2: 16, descrizione: 420,
+  catalogoTitolo: 18, catalogoTesto: 100, chiusuraTitolo: 28, chiusuraCorsivo: 24, chiusuraTesto: 160 };
+
+test('testi: tutti leggono, solo le proprietarie scrivono', async () => {
+  await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), 'impostazioni/testi'), { catalogoTitolo: 'Le borse' }));
+  await assertSucceeds(getDoc(doc(anonimo(), 'impostazioni/testi')));
+  await assertFails(setDoc(doc(anonimo(), 'impostazioni/testi'), { catalogoTitolo: 'X' }));
+  await assertFails(setDoc(doc(estraneo(), 'impostazioni/testi'), { catalogoTitolo: 'X' }));
+  await assertSucceeds(setDoc(doc(cliente(), 'impostazioni/testi'), { catalogoTitolo: 'Le borse', descrizione: '' }));
+  await assertSucceeds(setDoc(doc(davide(), 'impostazioni/testi'), {}));
+  await assertFails(deleteDoc(doc(cliente(), 'impostazioni/testi')));
+});
+
+test('testi: ogni campo al massimo dei caratteri passa, un carattere in più no', async () => {
+  const db = cliente();
+  const pieni = Object.fromEntries(Object.entries(TESTI_MAX).map(([k, n]) => [k, 'è'.repeat(n)]));   // lettere accentate: contano una
+  await assertSucceeds(setDoc(doc(db, 'impostazioni/testi'), pieni));
+  for (const [k, n] of Object.entries(TESTI_MAX)) {
+    await assertFails(setDoc(doc(db, 'impostazioni/testi'), { [k]: 'a'.repeat(n + 1) }));
+  }
+});
+
+test('testi: niente HTML, niente campi sconosciuti, solo testo', async () => {
+  const db = cliente();
+  await assertFails(setDoc(doc(db, 'impostazioni/testi'), { catalogoTesto: '<b>ciao</b>' }));
+  await assertFails(setDoc(doc(db, 'impostazioni/testi'), { descrizione: 'prova <script>' }));
+  await assertFails(setDoc(doc(db, 'impostazioni/testi'), { catalogoTesto: 'a > b' }));
+  await assertFails(setDoc(doc(db, 'impostazioni/testi'), { nome: 'Altro nome' }));         // il nome del sito resta nel codice
+  await assertFails(setDoc(doc(db, 'impostazioni/testi'), { aperturaTitolo: 'X' }));       // l'apertura resta nel codice
+  await assertFails(setDoc(doc(db, 'impostazioni/testi'), { catalogoTitolo: 42 }));
+  await assertSucceeds(setDoc(doc(db, 'impostazioni/testi'), { chiusuraTesto: "Scrivici: rispondiamo in giornata. Spedizioni in tutta Italia, anche all'estero!" }));
+});
+
+test('stato scritto a mano: le lettere accentate contano una', async () => {
+  await assertSucceeds(setDoc(doc(cliente(), 'borse/accenti'), borsa({ stato: 'altro', statoTesto: 'è'.repeat(30) })));
+});

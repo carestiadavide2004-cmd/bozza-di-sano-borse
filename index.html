@@ -22,7 +22,7 @@
   <link rel="preload" href="fonts/sorts-mill-goudy.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/sorts-mill-goudy-corsivo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/figtree-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.css?v=202612041603">
+  <link rel="stylesheet" href="assets/css/style.css?v=202612041612">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -75,7 +75,7 @@
       <div class="palco" data-palco>
         <div class="luce" aria-hidden="true"></div>
         <div class="guida" data-guida aria-hidden="true"></div>
-        <h2 class="titolo-scena" id="titolo-scena">Eccole, <em>una alla volta</em></h2>
+        <h2 class="titolo-scena" id="titolo-scena" data-adatta><span data-testo="scenaTitolo">Eccole,</span> <em data-testo="scenaCorsivo">una alla volta</em></h2>
         <div class="posti" data-posti></div>
       </div>
     </section>
@@ -103,12 +103,12 @@
               </span>
             </span>
           </div>
-          <h2 class="titolo-nascita" id="titolo-nascita"><span>Dal gomitolo</span> <span>alla borsa</span></h2>
+          <h2 class="titolo-nascita" id="titolo-nascita" data-adatta><span data-testo="nascitaRiga1">Dal gomitolo</span> <span data-testo="nascitaRiga2">alla borsa</span></h2>
         </div>
       </div>
       <div class="nascita-parole">
         <div class="cucitura" aria-hidden="true"></div>
-        <p class="descrizione" data-descrizione data-entra>Diamo vita a borse artigianali realizzate interamente a mano con la tecnica dell'uncinetto. Con l'utilizzo di filati, colori e materiali diversi, creiamo tanti modelli, dalle forme più classiche a quelle più originali e moderne. Ogni creazione è frutto di cura, creatività e passione, per offrire borse uniche che uniscono artigianalità e stile.</p>
+        <p class="descrizione" data-testo="descrizione" data-entra>Diamo vita a borse artigianali realizzate interamente a mano con la tecnica dell'uncinetto. Con l'utilizzo di filati, colori e materiali diversi, creiamo tanti modelli, dalle forme più classiche a quelle più originali e moderne. Ogni creazione è frutto di cura, creatività e passione, per offrire borse uniche che uniscono artigianalità e stile.</p>
       </div>
     </section>
 
@@ -116,8 +116,8 @@
     <section class="catalogo" id="catalogo" aria-labelledby="titolo-catalogo">
       <div class="filo-posto" data-filo="catalogo" aria-hidden="true"></div>
       <div class="catalogo-testa">
-        <h2 class="titolo" id="titolo-catalogo" data-entra>Catalogo</h2>
-        <p class="aiuto" data-entra>Tocca una borsa per vederla da vicino.</p>
+        <h2 class="titolo" id="titolo-catalogo" data-entra data-adatta data-testo="catalogoTitolo">Catalogo</h2>
+        <p class="aiuto" data-entra data-testo="catalogoTesto">Tocca una borsa per vederla da vicino.</p>
         <div class="filtri" data-filtri data-entra role="group" aria-label="Filtra le borse per tipo"></div>
         <p class="solo-lettori" data-conta aria-live="polite"></p>
       </div>
@@ -130,7 +130,8 @@
       <div class="filo-posto" data-filo="chiusura" aria-hidden="true"></div>
       <div class="grande-cartellino" data-grande-cartellino>
         <span class="occhiello" aria-hidden="true"></span>
-        <h2 class="titolo-chiusura" id="titolo-chiusura"><span>Ogni borsa è unica.</span> <em>Scegli la tua.</em></h2>
+        <h2 class="titolo-chiusura" id="titolo-chiusura" data-adatta><span data-testo="chiusuraTitolo">Ogni borsa è unica.</span> <em data-testo="chiusuraCorsivo">Scegli la tua.</em></h2>
+        <p class="chiusura-testo" data-testo="chiusuraTesto" data-facoltativo hidden></p>
         <p class="chiusura-azioni">
           <a class="btn" href="#contatti" data-wa="generale">
             <svg class="icona" width="22" height="22" aria-hidden="true"><use href="#i-wa"/></svg>
@@ -232,12 +233,12 @@
       WhatsApp</a>
   </nav>
 
-  <script src="config.js?v=202612041603" defer></script>
+  <script src="config.js?v=202612041612" defer></script>
   <script src="assets/js/lib/gsap.min.js?v=3.15.1" defer></script>
   <script src="assets/js/lib/ScrollTrigger.min.js?v=3.15.1" defer></script>
-  <script src="assets/js/sagoma.js?v=202612041603" defer></script>
-  <script src="assets/js/dati.js?v=202612041603" defer></script>
-  <script src="assets/js/main.js?v=202612041603" defer></script>
-  <script src="assets/js/scene.js?v=202612041603" defer></script>
+  <script src="assets/js/sagoma.js?v=202612041612" defer></script>
+  <script src="assets/js/dati.js?v=202612041612" defer></script>
+  <script src="assets/js/main.js?v=202612041612" defer></script>
+  <script src="assets/js/scene.js?v=202612041612" defer></script>
 </body>
 </html>

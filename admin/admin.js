@@ -12,6 +12,7 @@ import {
 } from './lib/firebase-firestore.js';
 import { CONFIG, PROPRIETARI, EMULATORE } from './firebase-config.js';
 import { apri, preparaFoto, miniatura, preparaRitaglio, conCornice } from './foto.js';
+import { preparaTesti } from './testi.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -163,7 +164,7 @@ $$('[data-esci]').forEach(b => b.addEventListener('click', () => signOut(auth)))
 /* =========================================================
    DATI (aggiornati in tempo reale)
    ========================================================= */
-export const D = { borse: [], tipi: [], contatti: {}, pronto: { borse: false, tipi: false, contatti: false } };
+export const D = { borse: [], tipi: [], contatti: {}, testi: {}, pronto: { borse: false, tipi: false, contatti: false } };
 let ascolti = [];
 const borsa = id => D.borse.find(b => b.id === id);
 const tipo = id => D.tipi.find(t => t.id === id);
@@ -184,6 +185,10 @@ function ascolta() {
     onSnapshot(rif('impostazioni', 'contatti'), s => {
       D.contatti = s.exists() ? s.data() : {};
       D.pronto.contatti = true; disegnaContatti();
+    }, errore),
+    onSnapshot(rif('impostazioni', 'testi'), s => {
+      D.testi = s.exists() ? s.data() : {};
+      disegnaTesti(D.testi);
     }, errore)
   ];
 }
@@ -799,6 +804,14 @@ fCont.addEventListener('submit', async e => {
     disegnaContatti();
     avvisa('Contatti salvati.');
   } catch (err) { errCont.textContent = spiega(err); }
+});
+
+/* =========================================================
+   TESTI DELLE SEZIONI (codice in testi.js)
+   ========================================================= */
+const disegnaTesti = preparaTesti({
+  h, form: $('[data-testi]'), errore: $('[data-testi-errore]'),
+  db, rif, writeBatch, serverTimestamp, confermato, avvisa, spiega
 });
 
 /* =========================================================

@@ -13,6 +13,22 @@ window.SITO = {
   /* Testo della cliente: non cambiare le parole */
   descrizione: "Diamo vita a borse artigianali realizzate interamente a mano con la tecnica dell'uncinetto. Con l'utilizzo di filati, colori e materiali diversi, creiamo tanti modelli, dalle forme più classiche a quelle più originali e moderne. Ogni creazione è frutto di cura, creatività e passione, per offrire borse uniche che uniscono artigianalità e stile.",
 
+  /* ---------- TESTI DELLE SEZIONI ----------
+     Testi originali. La cliente li puo' cambiare dal pannello (scheda «Testi»):
+     se nel pannello un campo e' vuoto, o Firestore non risponde, il sito usa questi.
+     La descrizione e' quella qui sopra. Limiti di caratteri: in admin/testi.js e firestore.rules */
+  testi: {
+    scenaTitolo: "Eccole,",                       // Borse in scena: titolo...
+    scenaCorsivo: "una alla volta",               // ...e la sua parte in corsivo
+    nascitaRiga1: "Dal gomitolo",                 // Dal gomitolo alla borsa: prima riga del titolo
+    nascitaRiga2: "alla borsa",                   // seconda riga, in corsivo
+    catalogoTitolo: "Catalogo",
+    catalogoTesto: "Tocca una borsa per vederla da vicino.",
+    chiusuraTitolo: "Ogni borsa è unica.",        // chiusura: titolo...
+    chiusuraCorsivo: "Scegli la tua.",            // ...e la sua parte in corsivo
+    chiusuraTesto: ""                             // frase sotto il titolo della chiusura. Vuota = non compare
+  },
+
   /* ---------- CONTATTI ---------- */
   whatsapp: "393516820532",                 // numero della cliente. Formato: 39 + numero, senza spazi
   instagram: "",                            // esempio: "https://www.instagram.com/nomeprofilo". Se è vuoto non compare

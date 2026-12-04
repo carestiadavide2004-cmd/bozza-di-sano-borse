@@ -3,7 +3,7 @@ rules_version = '2';
 // ==========================================================
 // Di Sano Borse — regole di sicurezza Firestore
 // ----------------------------------------------------------
-// - Il sito pubblico LEGGE: borse non nascoste, foto, ritagli, tipi, contatti.
+// - Il sito pubblico LEGGE: borse non nascoste, foto, ritagli, tipi, contatti, testi.
 // - Solo i proprietari (isOwner) possono SCRIVERE.
 // - Ogni scrittura viene controllata: campi ammessi, tipi, lunghezze, stato, peso delle foto.
 // - Tutto il resto è chiuso.
@@ -195,10 +195,10 @@ service cloud.firestore {
       allow delete: if isOwner();
     }
 
-    // ---------- IMPOSTAZIONI: solo il documento "contatti" ----------
-    match /impostazioni/{docId} {
-      allow read: if docId == "contatti";
-      allow create, update: if isOwner() && docId == "contatti"
+    // ---------- IMPOSTAZIONI: contatti ----------
+    match /impostazioni/contatti {
+      allow read: if true;
+      allow create, update: if isOwner()
         && request.resource.data.keys().hasOnly(["whatsapp", "instagram", "modificata"])
         // numero: solo cifre (39 + numero), oppure vuoto
         && request.resource.data.get("whatsapp", "").matches('([0-9]{8,15})?')
@@ -206,6 +206,30 @@ service cloud.firestore {
         && request.resource.data.get("instagram", "").matches('(https://(www[.])?instagram[.]com/[A-Za-z0-9._/?=&-]*)?')
         && isOptTime(request.resource.data, "modificata");
       allow delete: if false;
+    }
+
+    // ---------- IMPOSTAZIONI: testi delle sezioni ----------
+    // Solo testo semplice: niente < e > (quindi niente HTML). Vuoto = il sito usa il testo di config.js.
+    // I limiti sono gli stessi di admin/testi.js: scelti per non rompere l'impaginazione sul telefono.
+    match /impostazioni/testi {
+      allow read: if true;
+      allow create, update: if isOwner()
+        && request.resource.data.keys().hasOnly(["scenaTitolo", "scenaCorsivo", "nascitaRiga1", "nascitaRiga2", "descrizione",
+                                                 "catalogoTitolo", "catalogoTesto", "chiusuraTitolo", "chiusuraCorsivo",
+                                                 "chiusuraTesto", "modificata"])
+        && isTesto("scenaTitolo", 12) && isTesto("scenaCorsivo", 16)
+        && isTesto("nascitaRiga1", 16) && isTesto("nascitaRiga2", 16)
+        && isTesto("descrizione", 420)
+        && isTesto("catalogoTitolo", 18) && isTesto("catalogoTesto", 100)
+        && isTesto("chiusuraTitolo", 28) && isTesto("chiusuraCorsivo", 24) && isTesto("chiusuraTesto", 160)
+        && isOptTime(request.resource.data, "modificata");
+      allow delete: if false;
+    }
+
+    // un campo di impostazioni/testi: facoltativo, testo fino a max caratteri, senza < e >
+    function isTesto(k, max) {
+      return isText(request.resource.data.get(k, ""), 0, max)
+        && request.resource.data.get(k, "").matches('[^<>]*');
     }
 
     // Tutto il resto è chiuso

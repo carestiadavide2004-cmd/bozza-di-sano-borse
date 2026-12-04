@@ -12,7 +12,7 @@
   </script>
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/figtree-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="admin.css?v=202612041603">
+  <link rel="stylesheet" href="admin.css?v=202612041612">
 </head>
 <body>
   <p class="emulatore" data-emulatore hidden>Prova sul computer: emulatore, nessun dato vero</p>
@@ -71,6 +71,7 @@
       <button type="button" data-scheda="borse" aria-current="page">Borse</button>
       <button type="button" data-scheda="scena">In scena</button>
       <button type="button" data-scheda="tipi">Tipi</button>
+      <button type="button" data-scheda="testi">Testi</button>
       <button type="button" data-scheda="contatti">Contatti</button>
     </nav>
 
@@ -116,6 +117,19 @@
         <button class="btn btn--pieno" type="submit">+ Aggiungi</button>
       </form>
       <ol class="elenco" data-tipi></ol>
+    </section>
+
+    <!-- TESTI -->
+    <section class="pagina" data-pagina="testi" hidden>
+      <div class="pagina-testa">
+        <h1>Testi</h1>
+        <p class="tenue">I titoli e i testi delle sezioni del sito. Ogni campo ha un limite di caratteri, così sul telefono non si rompe niente. Se cancelli tutto un campo, torna il testo originale.</p>
+      </div>
+      <form class="modulo" data-testi novalidate>
+        <div class="testi-campi" data-testi-campi></div>
+        <p class="errore" data-testi-errore role="alert"></p>
+        <button class="btn btn--pieno btn--largo" type="submit">Salva i testi</button>
+      </form>
     </section>
 
     <!-- CONTATTI -->
@@ -284,6 +298,6 @@
 
   <p class="avviso" data-avviso role="status" aria-live="polite"></p>
 
-  <script type="module" src="admin.js?v=202612041603"></script>
+  <script type="module" src="admin.js?v=202612041612"></script>
 </body>
 </html>

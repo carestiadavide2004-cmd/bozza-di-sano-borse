@@ -6,15 +6,9 @@
    cosi' il sito pubblico le mostra nitide come adesso.
    ========================================================= */
 import { apri, preparaFoto, miniatura, preparaRitaglio, comeTesto, RITAGLIO } from './foto.js';
+import { leggiConfig } from './config-sito.js';
 
 
-async function leggiConfig() {
-  const r = await fetch('../config.js', { cache: 'no-store' });
-  if (!r.ok) throw { code: 'config' };
-  const finestra = {};
-  new Function('window', await r.text())(finestra);
-  return finestra.SITO;
-}
 
 export async function importa({ db, rif, writeBatch, serverTimestamp, confermato, avanza, slug }) {
   const S = await leggiConfig();

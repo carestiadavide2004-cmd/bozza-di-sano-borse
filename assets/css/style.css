@@ -314,7 +314,7 @@ h1 .riga--corsiva { font-style: italic; color: var(--bordeaux); margin-left: .52
 }
 .guida { position: absolute; z-index: 1; left: 0; top: 0; bottom: 0; width: 100%; pointer-events: none; }
 .guida svg { position: absolute; left: 0; top: 0; overflow: visible; max-width: none; }
-.titolo-scena { position: absolute; z-index: 4; left: calc(var(--filo-x) + 26px); right: var(--m); top: calc(env(safe-area-inset-top, 0px) + 26px); font-size: var(--tf); }
+.titolo-scena { position: absolute; z-index: 4; left: calc(var(--filo-x) + 26px); right: 72px;   /* a destra c'e' il pulsante del menu */ top: calc(env(safe-area-inset-top, 0px) + 26px); font-size: var(--tf); }
 .titolo-scena em { color: var(--bordeaux); }
 .posto { position: absolute; inset: 0; z-index: 2; }
 .js .posto { visibility: hidden; }
@@ -513,6 +513,7 @@ html:not(.js) .gomitolo, html:not(.js) .gomitolo-ombra { display: none; }
 .titolo-chiusura { font-size: clamp(3rem, 14.5vw, 6.4rem); line-height: .94; letter-spacing: -.03em; color: var(--cacao); }
 .titolo-chiusura span, .titolo-chiusura em { display: block; }
 .titolo-chiusura em { color: var(--bordeaux); margin-top: .12em; }
+.chiusura-testo { max-width: 30em; margin: 26px auto 0; font: 400 1.25rem/1.5 var(--serif); color: var(--cacao); text-wrap: pretty; }
 .chiusura-azioni { margin-top: 44px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .link-instagram { min-height: 48px; display: inline-flex; align-items: center; font-weight: 500; color: var(--bordeaux); }
 @media (min-width: 900px) {

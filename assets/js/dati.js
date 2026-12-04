@@ -88,14 +88,20 @@
   };
 
   async function carica() {
-    const [righe, tipi, contatti] = await Promise.all([
+    const [righe, tipi, impostazioni] = await Promise.all([
       chiedi(`${FS}:runQuery`, { structuredQuery: {
         from: [{ collectionId: 'borse' }],
         where: { fieldFilter: { field: { fieldPath: 'nascosta' }, op: 'EQUAL', value: { booleanValue: false } } }
       } }),
       chiedi(`${FS}/tipi?pageSize=100`).catch(() => ({})),
-      prendi(['impostazioni/contatti']).catch(() => [])
+      prendi(['impostazioni/contatti', 'impostazioni/testi']).catch(() => [])
     ]);
+    /* testi delle sezioni: valgono anche se le borse non arrivano. Solo testo semplice */
+    const testi = impostazioni.find(d => d.id === 'testi');
+    if (testi) {
+      S.testiFirestore = {};
+      for (const [k, v] of Object.entries(testi)) if (k !== 'id' && typeof v === 'string') S.testiFirestore[k] = v.replace(/[<>]/g, '').slice(0, 500);
+    }
     const docs = righe.filter(r => r.document).map(r => documento(r.document))
       .filter(d => d.nome && Array.isArray(d.foto) && d.foto.length && d.miniatura).sort(ordina('ordine'));
     if (!docs.length) return false;                           // vuoto: resta config.js
@@ -142,7 +148,7 @@
     S.borse = borse;
     S.scena = scena;
     S.tipi = elencoTipi.map(t => t.nome);
-    const c = contatti[0];
+    const c = impostazioni.find(d => d.id === 'contatti');
     if (c && /^\d{8,15}$/.test(c.whatsapp || '')) S.whatsapp = c.whatsapp;
     if (c && typeof c.instagram === 'string') S.instagram = c.instagram;
     S.daFirestore = true;
@@ -154,7 +160,11 @@
   const avvia = () => {
     if (!promessa) {
       promessa = carica()
-        .then(ok => { if (ok) document.dispatchEvent(new CustomEvent('sito:dati')); return ok; })
+        .then(ok => {
+          if (S.testiFirestore) document.dispatchEvent(new CustomEvent('sito:testi'));
+          if (ok) document.dispatchEvent(new CustomEvent('sito:dati'));
+          return ok;
+        })
         .catch(e => { console.warn('Borse da Firestore non disponibili, uso config.js', e.message || e); return false; });
     }
     return promessa;

@@ -66,6 +66,27 @@ Un tipo si elimina solo se nessuna borsa lo usa (lo controlla il pannello). Sul 
 | `whatsapp` | solo cifre (8–15) o vuoto | 39 + numero, es. `393516820532`. Vuoto = si usa quello di `config.js` |
 | `instagram` | `https://www.instagram.com/…` o vuoto | Vuoto = il link non compare |
 
+### `impostazioni/testi` — i testi delle sezioni (un solo documento)
+
+Tutti i campi sono facoltativi. **Vuoto = il sito usa il testo originale** di `config.js` (`testi` e `descrizione`).
+Solo testo semplice: le regole rifiutano `<` e `>`, il pannello toglie anche gli a capo, il sito scrive con `textContent`.
+Il nome del sito e i testi dell'apertura non sono qui: restano nel codice.
+
+| Campo | Max | Dove si vede |
+|---|---|---|
+| `scenaTitolo`, `scenaCorsivo` | 12, 16 | Borse in scena: titolo e la sua parte in corsivo (sul telefono stanno su una riga) |
+| `nascitaRiga1`, `nascitaRiga2` | 16, 16 | Dal gomitolo alla borsa: le due righe del titolo |
+| `descrizione` | 420 | Dal gomitolo alla borsa: la descrizione della cliente |
+| `catalogoTitolo`, `catalogoTesto` | 18, 100 | Catalogo: titolo e frase sotto |
+| `chiusuraTitolo`, `chiusuraCorsivo` | 28, 24 | Chiusura: titolo e parte in corsivo |
+| `chiusuraTesto` | 160 | Chiusura: frase sotto il titolo (vuota = non compare) |
+| `modificata` | data | Facoltativa |
+
+I limiti sono in tre posti, da tenere uguali: `firestore.rules`, `admin/testi.js` e le prove
+(`_strumenti/prove/regole.test.mjs`, `prova-testi.mjs`). Sono stati provati con testi lunghi al massimo a 390 e 1440 px.
+Come rete di sicurezza, se una parola lunga non entra nella riga il sito rimpicciolisce un poco quel titolo
+(`adattaTitoli` in `assets/js/main.js`, elementi con `data-adatta`).
+
 ## Il limite delle 1000 espressioni
 
 Firestore controlla al massimo **1000 espressioni per ogni salvataggio**: conta ogni pezzo di ogni regola
@@ -88,7 +109,7 @@ https://firestore.googleapis.com/v1/projects/di-sano-borse/databases/(default)/d
 - Borse visibili: `POST …/documents:runQuery` con il filtro `nascosta == false` (**obbligatorio**: le regole rifiutano
   un elenco senza filtro). L'ordine si fa nel browser, così non serve creare indici.
 - Tipi: `GET …/documents/tipi?pageSize=100`
-- Contatti, ritagli e foto: `POST …/documents:batchGet` (più documenti in una richiesta; se uno manca risponde "missing").
+- Contatti e testi (insieme), ritagli e foto: `POST …/documents:batchGet` (più documenti in una richiesta; se uno manca risponde "missing").
 
 Il codice completo è in `assets/js/dati.js`. Le letture partono solo dopo il primo scorrimento, quando la scena
 o il catalogo sono vicini. Se Firestore non risponde entro 8 secondi, o non ci sono borse, il sito usa `config.js`.
