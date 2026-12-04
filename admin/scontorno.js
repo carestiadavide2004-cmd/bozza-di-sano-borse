@@ -23,7 +23,7 @@ async function scarica(nome, peso, avanza) {
       try { await cache.put(url, r.clone()); } catch { /* spazio pieno: va bene lo stesso */ }
     }
   }
-  const totale = Number(r.headers.get('content-length')) || peso;
+  const totale = peso;                                   // peso vero del file (la rete potrebbe comprimerlo)
   const lettore = r.body.getReader(), pezzi = [];
   let letti = 0;
   for (;;) {

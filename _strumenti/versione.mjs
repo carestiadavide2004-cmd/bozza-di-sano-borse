@@ -16,7 +16,7 @@ const v = `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}${z(d.getHou
 const sicuro = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const titolo = sicuro(`${S.nome} – ${S.sottotitolo}`);
 
-for (const f of ['index.html', 'privacy.html', '404.html']) {
+for (const f of ['index.html', 'privacy.html', '404.html', 'admin/index.html']) {
   let t = leggi(f);
   t = t.replace(/((?:href|src)="[^"]+\.(?:css|js))\?v=(?!3\.15)[^"]*"/g, `$1?v=${v}"`);
   if (f === 'index.html') {

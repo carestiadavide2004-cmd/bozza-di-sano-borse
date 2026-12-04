@@ -8,7 +8,7 @@
   <meta name="description" content="Come vengono trattati i dati di chi visita il sito o scrive su WhatsApp.">
   <meta name="theme-color" content="#EFE8DC">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/style.css?v=202612041338">
+  <link rel="stylesheet" href="assets/css/style.css?v=202612041527">
 </head>
 <body class="pagina-testo">
   <main class="foglio">
@@ -27,6 +27,8 @@
 
     <h2>Quali dati e perché</h2>
     <p><strong>Quando visiti il sito.</strong> Il sito non ha moduli, non chiede registrazioni e non usa strumenti per contare o seguire i visitatori. Per mostrarti le pagine, il servizio che ospita il sito riceve per forza alcuni dati tecnici, come l'indirizzo IP, il tipo di browser e l'ora della visita.</p>
+    <p><strong>Le borse del catalogo.</strong> Nomi, foto, prezzi e descrizioni delle borse sono salvati su Firebase, un servizio di Google. Quando scorri la pagina verso le borse, il tuo browser le scarica da Firebase: in quel momento Google riceve gli stessi dati tecnici della visita (indirizzo IP, tipo di browser, ora). Tu non lasci nessun dato: non ci sono moduli né account per i visitatori.</p>
+    <p><strong>Il pannello riservato.</strong> L'accesso con email e password serve solo alla titolare, per aggiornare le borse. I visitatori non possono entrare e non hanno un account.</p>
     <p><strong>Quando ci scrivi su WhatsApp.</strong> Se tocchi un pulsante WhatsApp si apre l'app con un messaggio già scritto. Sei tu a decidere se inviarlo. Se lo invii, riceviamo il tuo numero, il nome del tuo profilo e quello che scrivi. Li usiamo solo per risponderti e per gestire la tua richiesta o il tuo ordine.</p>
 
     <h2>Base giuridica</h2>
@@ -45,14 +47,16 @@
     <h2>Servizi esterni</h2>
     <ul>
       <li><strong>Hosting: GitHub Pages</strong> (GitHub, Inc., Stati Uniti, gruppo Microsoft). Riceve i dati tecnici della visita. <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Informativa di GitHub (in inglese)</a>.</li>
+      <li><strong>Firebase</strong> (Google Ireland Limited e Google LLC, Stati Uniti). Conserva i contenuti del catalogo (Cloud Firestore) e gestisce l'accesso della titolare al pannello (Firebase Authentication). Riceve i dati tecnici della visita quando il sito scarica le borse. <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Privacy di Firebase</a>.</li>
       <li><strong>WhatsApp</strong> (WhatsApp Ireland Limited, gruppo Meta). Entra in gioco solo se tocchi un pulsante WhatsApp. <a href="https://www.whatsapp.com/legal/privacy-policy-eea" target="_blank" rel="noopener">Informativa di WhatsApp</a>.</li>
       <li><strong>Instagram</strong> (Meta Platforms Ireland Limited). Solo se nel sito c'è il link al profilo e lo tocchi.</li>
     </ul>
     <p>Questi servizi possono trattare alcuni dati anche fuori dall'Unione Europea, per esempio negli Stati Uniti, con le garanzie previste dal GDPR (decisioni di adeguatezza o clausole contrattuali standard). I link portano a siti esterni, con regole proprie.</p>
-    <p>I caratteri, le immagini e i programmi del sito sono tutti ospitati qui: aprendo le pagine non partono richieste verso altri siti.</p>
+    <p>I caratteri e i programmi del sito sono tutti ospitati qui. Aprendo la pagina non partono richieste verso altri siti: solo quando scorri verso le borse il browser chiede i dati del catalogo a Firebase.</p>
 
     <h2>Cookie</h2>
     <p>Il sito non usa cookie, né tecnici né di profilazione, e non salva nulla nel tuo browser. Per questo non trovi un banner.</p>
+    <p>Solo il pannello riservato alla titolare salva nel suo browser i dati tecnici dell'accesso, che servono per restare collegata.</p>
 
     <h2>I tuoi diritti</h2>
     <p>Puoi chiedere in ogni momento di vedere i tuoi dati, correggerli, cancellarli, limitarne l'uso, riceverne una copia o opporti al loro uso. Scrivi all'email indicata in alto.</p>
@@ -63,7 +67,7 @@
 
     <p>Ultimo aggiornamento: <span data-legale="aggiornamento">4 dicembre 2026</span></p>
   </main>
-  <script src="config.js?v=202612041338" defer></script>
-  <script src="assets/js/legale.js?v=202612041338" defer></script>
+  <script src="config.js?v=202612041527" defer></script>
+  <script src="assets/js/legale.js?v=202612041527" defer></script>
 </body>
 </html>

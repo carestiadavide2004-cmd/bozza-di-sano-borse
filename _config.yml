@@ -4,3 +4,7 @@ exclude:
   - DECISIONI.md
   - DIREZIONE.md
   - README.md
+  - DATI.md
+  - ISTRUZIONI-PANNELLO.md
+  - firestore.rules
+  - firebase.json

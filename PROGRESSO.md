@@ -36,7 +36,7 @@ Bozza online: https://carestiadavide2004-cmd.github.io/bozza-di-sano-borse/
 
 Tutto si cambia in `config.js`. Poi si lancia `node _strumenti/versione.mjs` e si fa commit e push.
 
-## Quarta richiesta: pannello admin in /admin/ (in corso, non pubblicare a metà)
+## Quarta richiesta: pannello admin in /admin/
 - [x] 1. Piano, Firebase in locale (SDK nel sito), regole Firestore provate con l'emulatore
 - [x] 2. Pannello: login, elenco borse, scheda borsa con 1–4 foto (WebP, senza metadati), stato, ordine
 - [x] 3. Pannello: tipi, contatti
@@ -44,6 +44,15 @@ Tutto si cambia in `config.js`. Poi si lancia `node _strumenti/versione.mjs` e s
 - [x] 5. Scontorno nel browser (modello con licenza MIT o Apache, solo nel pannello) e prova sulle 11 foto
 - [x] 6. Pulsante "Importa le borse attuali"
 - [x] 7. Sito pubblico: legge Firestore quando la sezione si avvicina, altrimenti config.js
-- [ ] 8. privacy.html, DATI.md, ISTRUZIONI-PANNELLO.md
-- [ ] 9. Prova completa con Playwright sull'emulatore, 390 e 1440 px
+- [x] 8. privacy.html, DATI.md, ISTRUZIONI-PANNELLO.md
+- [x] 9. Prova completa con Playwright sull'emulatore, 390 e 1440 px
 - [ ] 10. ?v=, commit, push, verifica online
+
+Prove fatte (tutte sull'emulatore, utenti finti): 10 prove delle regole, prova completa del pannello e del sito
+(`_strumenti/prove/prova-completa.mjs`: 36 controlli giusti), Firestore spento o vuoto (`prova-riserva.mjs`), didascalie automatiche.
+
+### Cosa deve fare Davide (in ordine)
+1. Pubblicare a mano le regole (`firestore.rules`) nella console Firebase → Firestore → Regole.
+2. Controllare che in Authentication → Impostazioni → Domini autorizzati ci sia `carestiadavide2004-cmd.github.io`.
+3. Entrare nel pannello e premere «Importa le borse attuali» (scheda Borse, o Contatti in fondo).
+4. Controllare il sito.
