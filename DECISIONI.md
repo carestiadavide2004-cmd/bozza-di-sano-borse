@@ -71,3 +71,10 @@ il ricciolo del filo (ora si incrocia come un filo vero), la foto dell'apertura 
 - Scena sui telefoni bassi: la borsa resta tra il titolo e il nome, con lo spazio per le didascalie.
 - Da fermo (movimento ridotto) la scena tiene le misure di prima, perché ogni borsa ha il suo riquadro.
 
+
+## Pannello admin (quarta richiesta)
+- Firebase JS SDK 13.4.0 copiato in `admin/lib/` (niente CDN). Serve solo al pannello: il sito pubblico legge Firestore con semplici richieste REST, senza SDK.
+- Regole in `firestore.rules`: il sito legge solo le borse con `nascosta == false` (le nascoste restano private), le foto, i ritagli, i tipi e il documento `impostazioni/contatti`. Scrive solo isOwner(). Il resto è chiuso.
+- Le prove delle regole stanno in `_strumenti/prove/regole.test.mjs` e girano sull'emulatore con un progetto finto (`demo-di-sano-borse`): nessun dato vero viene toccato.
+- Il prezzo si salva come numero (o vuoto = "Prezzo su richiesta"): così il sito lo scrive sempre nello stesso modo ("45 €").
+- Il tipo di una borsa è l'ID del tipo, non il nome: se la cliente rinomina "Clutch", le borse restano collegate.

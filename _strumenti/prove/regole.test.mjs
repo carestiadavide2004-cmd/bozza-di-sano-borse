@@ -1,0 +1,165 @@
+// Prova delle regole Firestore con l'emulatore (utenti finti, nessun dato vero).
+// Uso, dalla cartella del sito:
+//   PATH="/opt/homebrew/opt/openjdk@21/bin:$PATH" firebase emulators:exec --only firestore --project demo-di-sano-borse \
+//     "node --test _strumenti/prove/regole.test.mjs"
+import { test, before, after, beforeEach } from 'node:test';
+import { readFileSync } from 'node:fs';
+import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
+import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where, writeBatch } from 'firebase/firestore';
+
+const CLIENTE = 'ZvKBLhFAacduUbdJpwlMJ5piBdg2';
+const DAVIDE = 'ZishnnWpR0gzSOD8LVZXB2V58XO2';
+const WEBP = n => 'data:image/webp;base64,' + 'A'.repeat(n);
+
+let env;
+before(async () => {
+  env = await initializeTestEnvironment({
+    projectId: 'demo-di-sano-borse',
+    firestore: { rules: readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8'), host: '127.0.0.1', port: 8080 }
+  });
+});
+after(() => env.cleanup());
+beforeEach(async () => {
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled(async c => {
+    const db = c.firestore();
+    await setDoc(doc(db, 'tipi/clutch'), { nome: 'Clutch', ordine: 1 });
+    await setDoc(doc(db, 'borse/visibile'), borsa());
+    await setDoc(doc(db, 'borse/nascosta'), borsa({ nascosta: true }));
+    await setDoc(doc(db, 'foto/f1'), { borsa: 'visibile', dati: WEBP(100), larga: 1600, alta: 1200 });
+    await setDoc(doc(db, 'ritagli/visibile'), { dati: WEBP(100), larga: 700, alta: 600 });
+    await setDoc(doc(db, 'impostazioni/contatti'), { whatsapp: '393331234567', instagram: '' });
+    await setDoc(doc(db, 'segreti/x'), { a: 1 });
+  });
+});
+
+function borsa(extra = {}) {
+  return {
+    nome: 'Clutch di prova', tipo: 'clutch', colore: 'nero', descrizione: '', prezzo: null,
+    stato: 'disponibile', nascosta: false, ordine: 1,
+    foto: [{ id: 'f1', larga: 1600, alta: 1200 }], miniatura: WEBP(200),
+    inScena: false, ordineScena: 0, didascalie: [], ...extra
+  };
+}
+const anonimo = () => env.unauthenticatedContext().firestore();
+const estraneo = () => env.authenticatedContext('qualcuno-altro').firestore();
+const cliente = () => env.authenticatedContext(CLIENTE).firestore();
+const davide = () => env.authenticatedContext(DAVIDE).firestore();
+
+/* ---------------- LETTURA PUBBLICA ---------------- */
+test('il sito legge borse visibili, foto, ritagli, tipi, contatti', async () => {
+  const db = anonimo();
+  await assertSucceeds(getDoc(doc(db, 'borse/visibile')));
+  await assertSucceeds(getDocs(query(collection(db, 'borse'), where('nascosta', '==', false))));
+  await assertSucceeds(getDoc(doc(db, 'foto/f1')));
+  await assertSucceeds(getDoc(doc(db, 'ritagli/visibile')));
+  await assertSucceeds(getDocs(collection(db, 'tipi')));
+  await assertSucceeds(getDoc(doc(db, 'impostazioni/contatti')));
+});
+
+test('il sito non legge le borse nascoste né il resto', async () => {
+  const db = anonimo();
+  await assertFails(getDoc(doc(db, 'borse/nascosta')));
+  await assertFails(getDocs(collection(db, 'borse')));          // elenco senza filtro: comprenderebbe le nascoste
+  await assertFails(getDoc(doc(db, 'impostazioni/altro')));
+  await assertFails(getDoc(doc(db, 'segreti/x')));
+  await assertFails(getDocs(collection(db, 'segreti')));
+});
+
+test('le proprietarie vedono anche le borse nascoste', async () => {
+  await assertSucceeds(getDoc(doc(cliente(), 'borse/nascosta')));
+  await assertSucceeds(getDocs(collection(davide(), 'borse')));
+});
+
+/* ---------------- SCRITTURA: SOLO PROPRIETARI ---------------- */
+test('chi non è proprietario non scrive niente', async () => {
+  for (const db of [anonimo(), estraneo()]) {
+    await assertFails(setDoc(doc(db, 'borse/nuova'), borsa()));
+    await assertFails(updateDoc(doc(db, 'borse/visibile'), { stato: 'venduta' }));
+    await assertFails(deleteDoc(doc(db, 'borse/visibile')));
+    await assertFails(setDoc(doc(db, 'foto/f2'), { borsa: 'visibile', dati: WEBP(10), larga: 100, alta: 100 }));
+    await assertFails(deleteDoc(doc(db, 'foto/f1')));
+    await assertFails(setDoc(doc(db, 'ritagli/visibile'), { dati: WEBP(10), larga: 100, alta: 100 }));
+    await assertFails(setDoc(doc(db, 'tipi/nuovo'), { nome: 'Nuovo', ordine: 2 }));
+    await assertFails(deleteDoc(doc(db, 'tipi/clutch')));
+    await assertFails(setDoc(doc(db, 'impostazioni/contatti'), { whatsapp: '391111111111', instagram: '' }));
+    await assertFails(setDoc(doc(db, 'segreti/y'), { a: 1 }));
+  }
+});
+
+test('le proprietarie scrivono dati giusti', async () => {
+  for (const db of [cliente(), davide()]) {
+    await assertSucceeds(setDoc(doc(db, 'borse/nuova'), borsa({ prezzo: 45, stato: 'su-ordinazione' })));
+    await assertSucceeds(updateDoc(doc(db, 'borse/nuova'), { stato: 'venduta', nascosta: true }));
+    await assertSucceeds(deleteDoc(doc(db, 'borse/nuova')));
+    await assertSucceeds(setDoc(doc(db, 'foto/f2'), { borsa: 'visibile', dati: WEBP(340000), larga: 1600, alta: 1200 }));
+    await assertSucceeds(setDoc(doc(db, 'ritagli/visibile'), { dati: WEBP(270000), larga: 700, alta: 600 }));
+    await assertSucceeds(setDoc(doc(db, 'tipi/bauletti'), { nome: 'Bauletti', ordine: 2 }));
+    await assertSucceeds(setDoc(doc(db, 'impostazioni/contatti'), { whatsapp: '393516820532', instagram: 'https://www.instagram.com/prova' }));
+    await assertSucceeds(setDoc(doc(db, 'impostazioni/contatti'), { whatsapp: '', instagram: '' }));
+  }
+});
+
+test('borsa in scena con 2 didascalie e posizioni importate', async () => {
+  await assertSucceeds(setDoc(doc(cliente(), 'borse/scena'), borsa({
+    inScena: true, ordineScena: 3, ritaglio: 'scontornato', ritaglioSito: 'ocra-frange', fotoSito: 'ocra-frange',
+    fuoco: '46% 100%', zoom: 1.1, alt: 'Borsa ocra',
+    didascalie: [{ testo: 'Manico|intrecciato', x: 57, y: 5, lato: 'dx', tx: 96, ty: -4, cx: 112, cy: 4 }, { testo: 'Frange', x: 17, y: 79 }]
+  })));
+});
+
+test('tipo nuovo e borsa nella stessa operazione', async () => {
+  const db = cliente(), b = writeBatch(db);
+  b.set(doc(db, 'tipi/zaini'), { nome: 'Zaini', ordine: 3 });
+  b.set(doc(db, 'borse/zaino'), borsa({ tipo: 'zaini' }));
+  await assertSucceeds(b.commit());
+});
+
+/* ---------------- CONTROLLO DEI CAMPI ---------------- */
+test('campi sbagliati vengono rifiutati', async () => {
+  const db = cliente();
+  const no = extra => assertFails(setDoc(doc(db, 'borse/sbagliata'), borsa(extra)));
+  await no({ stato: 'regalata' });                                  // stato non permesso
+  await no({ nome: '' });                                           // nome vuoto
+  await no({ nome: '   ' });
+  await no({ nome: 'x'.repeat(81) });                               // nome troppo lungo
+  await no({ descrizione: 'x'.repeat(401) });
+  await no({ colore: 'x'.repeat(41) });
+  await no({ prezzo: '45 €' });                                     // il prezzo è un numero
+  await no({ prezzo: -1 });
+  await no({ tipo: 'inesistente' });                                // il tipo deve esistere
+  await no({ nascosta: 'no' });
+  await no({ foto: [] });                                           // almeno 1 foto
+  await no({ foto: Array(5).fill({ id: 'f1', larga: 100, alta: 100 }) });   // massimo 4
+  await no({ foto: [{ id: 'f1', larga: 100, alta: 100, gps: '42.6,13.7' }] });
+  await no({ miniatura: 'data:image/jpeg;base64,AAAA' });           // solo WebP
+  await no({ miniatura: WEBP(130000) });                            // miniatura troppo pesante
+  await no({ didascalie: [{ testo: 'a', x: 1, y: 1 }, { testo: 'b', x: 1, y: 1 }, { testo: 'c', x: 1, y: 1 }] });
+  await no({ didascalie: [{ testo: 'x'.repeat(41), x: 1, y: 1 }] });
+  await no({ didascalie: [{ testo: 'a', x: 120, y: 1 }] });
+  await no({ ritaglio: 'magico' });
+  await no({ campoInventato: 1 });
+  const senza = borsa(); delete senza.stato;
+  await assertFails(setDoc(doc(db, 'borse/sbagliata'), senza));    // campo obbligatorio mancante
+  await assertFails(setDoc(doc(db, 'borse/ID MAIUSCOLO'), borsa()));
+});
+
+test('foto e ritagli troppo pesanti o non WebP vengono rifiutati', async () => {
+  const db = cliente();
+  await assertFails(setDoc(doc(db, 'foto/f3'), { borsa: 'visibile', dati: WEBP(341400), larga: 1600, alta: 1200 }));
+  await assertFails(setDoc(doc(db, 'foto/f3'), { borsa: 'visibile', dati: 'data:image/png;base64,AAAA', larga: 1600, alta: 1200 }));
+  await assertFails(setDoc(doc(db, 'foto/f3'), { borsa: 'visibile', dati: WEBP(10), larga: 1600, alta: 1200, gps: 'x' }));
+  await assertFails(setDoc(doc(db, 'ritagli/visibile'), { dati: WEBP(273100), larga: 700, alta: 600 }));
+  await assertFails(setDoc(doc(db, 'ritagli/visibile'), { dati: WEBP(10), larga: 99999, alta: 600 }));
+});
+
+test('tipi e contatti: campi controllati', async () => {
+  const db = cliente();
+  await assertFails(setDoc(doc(db, 'tipi/vuoto'), { nome: '', ordine: 1 }));
+  await assertFails(setDoc(doc(db, 'tipi/lungo'), { nome: 'x'.repeat(41), ordine: 1 }));
+  await assertFails(setDoc(doc(db, 'tipi/extra'), { nome: 'Ok', ordine: 1, colore: 'rosso' }));
+  await assertFails(setDoc(doc(db, 'impostazioni/contatti'), { whatsapp: '+39 333 123', instagram: '' }));
+  await assertFails(setDoc(doc(db, 'impostazioni/contatti'), { whatsapp: '393331234567', instagram: 'https://sito-strano.it' }));
+  await assertFails(setDoc(doc(db, 'impostazioni/altro'), { whatsapp: '393331234567' }));
+  await assertFails(deleteDoc(doc(db, 'impostazioni/contatti')));
+});

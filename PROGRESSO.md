@@ -35,3 +35,15 @@ Bozza online: https://carestiadavide2004-cmd.github.io/bozza-di-sano-borse/
 - Se c'è, un breve video delle mani mentre lavora all'uncinetto
 
 Tutto si cambia in `config.js`. Poi si lancia `node _strumenti/versione.mjs` e si fa commit e push.
+
+## Quarta richiesta: pannello admin in /admin/ (in corso, non pubblicare a metà)
+- [x] 1. Piano, Firebase in locale (SDK nel sito), regole Firestore provate con l'emulatore
+- [ ] 2. Pannello: login, elenco borse, scheda borsa con 1–4 foto (WebP, senza metadati), stato, ordine
+- [ ] 3. Pannello: tipi, contatti
+- [ ] 4. Pannello: Borse in scena (massimo 5, ordine, didascalie toccando la foto)
+- [ ] 5. Scontorno nel browser (modello con licenza MIT o Apache, solo nel pannello) e prova sulle 11 foto
+- [ ] 6. Pulsante "Importa le borse attuali"
+- [ ] 7. Sito pubblico: legge Firestore quando la sezione si avvicina, altrimenti config.js
+- [ ] 8. privacy.html, DATI.md, ISTRUZIONI-PANNELLO.md
+- [ ] 9. Prova completa con Playwright sull'emulatore, 390 e 1440 px
+- [ ] 10. ?v=, commit, push, verifica online

@@ -1,0 +1,11 @@
+{
+  "name": "prove-di-sano-borse",
+  "private": true,
+  "description": "Solo per le prove sul computer (regole con l'emulatore, Playwright). Non va online.",
+  "type": "module",
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.0",
+    "firebase": "^12.0.0",
+    "playwright": "^1.57.0"
+  }
+}

@@ -5,3 +5,5 @@ foto-cliente/
 _controllo/
 node_modules/
 .DS_Store
+# Log degli emulatori Firebase
+*-debug.log

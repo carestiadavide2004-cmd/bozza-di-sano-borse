@@ -1,0 +1,186 @@
+rules_version = '2';
+
+// ==========================================================
+// Di Sano Borse — regole di sicurezza Firestore
+// ----------------------------------------------------------
+// - Il sito pubblico LEGGE: borse non nascoste, foto, ritagli, tipi, contatti.
+// - Solo i proprietari (isOwner) possono SCRIVERE.
+// - Ogni scrittura viene controllata: campi ammessi, tipi, lunghezze, stato, peso delle foto.
+// - Tutto il resto è chiuso.
+// Campi spiegati in DATI.md. Le regole si pubblicano A MANO dalla console Firebase.
+// ==========================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // UID da Firebase → Authentication → Utenti (uguali a PROPRIETARI in admin/firebase-config.js)
+    function isOwner() {
+      return request.auth != null
+        && request.auth.uid in [
+          "ZvKBLhFAacduUbdJpwlMJ5piBdg2", // cliente
+          "ZishnnWpR0gzSOD8LVZXB2V58XO2"  // Davide
+        ];
+    }
+
+    function isNumber(v) {
+      return v is int || v is float;
+    }
+
+    // ID corti, solo lettere minuscole, numeri e trattini (compaiono nei link: #borsa-<id>)
+    function isId(v) {
+      return v is string && v.matches('[a-z0-9-]{1,60}');
+    }
+
+    // Testo con lunghezza tra min e max
+    function isText(v, min, max) {
+      return v is string && v.size() >= min && v.size() <= max;
+    }
+
+    // Data facoltativa (creata, modificata): se c'è deve essere una data vera
+    function isOptTime(d, key) {
+      return !(key in d) || d[key] is timestamp;
+    }
+
+    // Foto WebP salvata come testo (data URL base64), al massimo "max" caratteri
+    function isWebp(v, max) {
+      return v is string
+        && v.size() <= max
+        && v.matches('data:image/webp;base64,[A-Za-z0-9+/]+={0,2}');
+    }
+
+    function isPixels(v) {
+      return v is int && v >= 16 && v <= 4000;
+    }
+
+    // Riferimento a una foto grande: { id, larga, alta }
+    function isFotoRef(f) {
+      return f is map
+        && f.keys().hasAll(["id", "larga", "alta"])
+        && f.keys().hasOnly(["id", "larga", "alta"])
+        && isId(f.id) && isPixels(f.larga) && isPixels(f.alta);
+    }
+
+    // Didascalia della scena: testo breve e punto toccato sulla foto (in %).
+    // tx, ty, cx, cy, lato: posizione della scritta decisa a mano (solo per le borse importate)
+    function isDidascalia(d) {
+      return d is map
+        && d.keys().hasAll(["testo", "x", "y"])
+        && d.keys().hasOnly(["testo", "x", "y", "lato", "tx", "ty", "cx", "cy"])
+        && isText(d.testo, 1, 40)
+        && isNumber(d.x) && d.x >= 0 && d.x <= 100
+        && isNumber(d.y) && d.y >= 0 && d.y <= 100
+        && d.get("lato", "dx") in ["dx", "sx"]
+        && isNumber(d.get("tx", 0)) && d.get("tx", 0) >= -50 && d.get("tx", 0) <= 150
+        && isNumber(d.get("ty", 0)) && d.get("ty", 0) >= -50 && d.get("ty", 0) <= 150
+        && isNumber(d.get("cx", 0)) && d.get("cx", 0) >= -50 && d.get("cx", 0) <= 150
+        && isNumber(d.get("cy", 0)) && d.get("cy", 0) >= -50 && d.get("cy", 0) <= 150;
+    }
+
+    function isBorsa() {
+      let b = request.resource.data;
+      return b.keys().hasAll(["nome", "tipo", "colore", "descrizione", "prezzo", "stato", "nascosta", "ordine",
+                              "foto", "miniatura", "inScena", "ordineScena", "didascalie"])
+        && b.keys().hasOnly(["nome", "tipo", "colore", "descrizione", "prezzo", "stato", "nascosta", "ordine",
+                             "foto", "miniatura", "inScena", "ordineScena", "didascalie", "ritaglio",
+                             "fotoSito", "ritaglioSito", "fuoco", "zoom", "alt", "creata", "modificata"])
+        && isText(b.nome, 1, 80) && b.nome.trim().size() > 0
+        // il tipo deve esistere (anche se creato nella stessa operazione)
+        && isId(b.tipo) && existsAfter(/databases/$(database)/documents/tipi/$(b.tipo))
+        && isText(b.colore, 0, 40)
+        && isText(b.descrizione, 0, 400)
+        // prezzo in euro, oppure null = "Prezzo su richiesta"
+        && (b.prezzo == null || (isNumber(b.prezzo) && b.prezzo >= 0 && b.prezzo <= 100000))
+        && b.stato in ["disponibile", "pezzo-unico", "venduta", "su-ordinazione"]
+        && b.nascosta is bool
+        && isNumber(b.ordine) && b.ordine >= 0 && b.ordine <= 100000
+        // da 1 a 4 foto
+        && b.foto is list && b.foto.size() >= 1 && b.foto.size() <= 4
+        && isFotoRef(b.foto[0])
+        && (b.foto.size() < 2 || isFotoRef(b.foto[1]))
+        && (b.foto.size() < 3 || isFotoRef(b.foto[2]))
+        && (b.foto.size() < 4 || isFotoRef(b.foto[3]))
+        // miniatura della prima foto (circa 560 px, sotto i 90 KB)
+        && isWebp(b.miniatura, 122000)
+        // scena: massimo 2 didascalie (il massimo di 5 borse in scena lo controlla il pannello)
+        && b.inScena is bool
+        && isNumber(b.ordineScena) && b.ordineScena >= 0 && b.ordineScena <= 100000
+        && b.didascalie is list && b.didascalie.size() <= 2
+        && (b.didascalie.size() < 1 || isDidascalia(b.didascalie[0]))
+        && (b.didascalie.size() < 2 || isDidascalia(b.didascalie[1]))
+        // ritaglio: "scontornato" o "cornice" (il file sta in ritagli/<id della borsa>)
+        && b.get("ritaglio", "") in ["", "scontornato", "cornice"]
+        // foto già presenti nel sito (solo borse importate): nome dei file in assets/img
+        && b.get("fotoSito", "").matches('[a-z0-9-]{0,60}')
+        && b.get("ritaglioSito", "").matches('[a-z0-9-]{0,60}')
+        && b.get("fuoco", "").matches('([0-9]{1,3}% [0-9]{1,3}%)?')
+        && isNumber(b.get("zoom", 1)) && b.get("zoom", 1) >= 1 && b.get("zoom", 1) <= 2
+        && isText(b.get("alt", ""), 0, 200)
+        && isOptTime(b, "creata") && isOptTime(b, "modificata");
+    }
+
+    // ---------- BORSE ----------
+    // Il sito legge solo le borse non nascoste (la richiesta deve filtrare nascosta == false).
+    match /borse/{borsaId} {
+      allow read: if resource.data.nascosta == false || isOwner();
+      allow create, update: if isOwner() && isId(borsaId) && isBorsa();
+      allow delete: if isOwner();
+    }
+
+    // ---------- FOTO GRANDI (circa 1600 px, sotto i 250 KB) ----------
+    // Una foto per documento: si scaricano solo quando si apre la scheda della borsa.
+    match /foto/{fotoId} {
+      allow read: if true;
+      allow create, update: if isOwner() && isId(fotoId)
+        && request.resource.data.keys().hasAll(["borsa", "dati", "larga", "alta"])
+        && request.resource.data.keys().hasOnly(["borsa", "dati", "larga", "alta", "modificata"])
+        && isId(request.resource.data.borsa)
+        && isWebp(request.resource.data.dati, 341400)
+        && isPixels(request.resource.data.larga) && isPixels(request.resource.data.alta)
+        && isOptTime(request.resource.data, "modificata");
+      allow delete: if isOwner();
+    }
+
+    // ---------- RITAGLI DELLA SCENA (borsa scontornata o foto con cornice, sotto i 200 KB) ----------
+    // Stesso ID della borsa.
+    match /ritagli/{borsaId} {
+      allow read: if true;
+      allow create, update: if isOwner() && isId(borsaId)
+        && request.resource.data.keys().hasAll(["dati", "larga", "alta"])
+        && request.resource.data.keys().hasOnly(["dati", "larga", "alta", "modificata"])
+        && isWebp(request.resource.data.dati, 273100)
+        && isPixels(request.resource.data.larga) && isPixels(request.resource.data.alta)
+        && isOptTime(request.resource.data, "modificata");
+      allow delete: if isOwner();
+    }
+
+    // ---------- TIPI (i filtri del catalogo) ----------
+    // Un tipo si elimina solo se nessuna borsa lo usa: lo controlla il pannello.
+    match /tipi/{tipoId} {
+      allow read: if true;
+      allow create, update: if isOwner() && isId(tipoId)
+        && request.resource.data.keys().hasAll(["nome", "ordine"])
+        && request.resource.data.keys().hasOnly(["nome", "ordine"])
+        && isText(request.resource.data.nome, 1, 40) && request.resource.data.nome.trim().size() > 0
+        && isNumber(request.resource.data.ordine)
+        && request.resource.data.ordine >= 0 && request.resource.data.ordine <= 100000;
+      allow delete: if isOwner();
+    }
+
+    // ---------- IMPOSTAZIONI: solo il documento "contatti" ----------
+    match /impostazioni/{docId} {
+      allow read: if docId == "contatti";
+      allow create, update: if isOwner() && docId == "contatti"
+        && request.resource.data.keys().hasOnly(["whatsapp", "instagram", "modificata"])
+        // numero: solo cifre (39 + numero), oppure vuoto
+        && request.resource.data.get("whatsapp", "").matches('([0-9]{8,15})?')
+        && isText(request.resource.data.get("instagram", ""), 0, 200)
+        && request.resource.data.get("instagram", "").matches('(https://(www[.])?instagram[.]com/[A-Za-z0-9._/?=&-]*)?')
+        && isOptTime(request.resource.data, "modificata");
+      allow delete: if false;
+    }
+
+    // Tutto il resto è chiuso
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
