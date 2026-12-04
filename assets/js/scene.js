@@ -438,7 +438,7 @@
       pC[0] = P(xFine, ini);
       pC.push(P(W - 8, ini * .5), P(W - 14, 0));
     }
-    const carte = $$('.carta').map(assoluto);
+    const carte = $$('.carta:not([hidden])').map(assoluto);
     const righe = [];
     carte.forEach(k => { const y = k.y - C.y; if (!righe.some(q => Math.abs(q - y) < 40)) righe.push(y); });
     righe.sort((u, v) => u - v);
@@ -518,6 +518,7 @@
       unc.style.display = tiro.style.display = 'none';
     };
     ferma();
+    window.SCENA = { filo: ferma };
     if (document.fonts) document.fonts.ready.then(ferma);
     addEventListener('load', ferma);
     let w0 = innerWidth;
@@ -584,7 +585,10 @@
   gsap.to(avvio, { v: 1, duration: 2.2, delay: .35, ease: 'power2.inOut', onUpdate: () => segFilo.rifai() });
 
   /* dove porta il pulsante "Scopri le borse": la prima borsa ferma al centro */
-  window.SCENA = { primaBorsa: () => stScena.start + (stScena.end - stScena.start) * ((.46 - tS) / (tE - tS)) };
+  window.SCENA = {
+    primaBorsa: () => stScena.start + (stScena.end - stScena.start) * ((.46 - tS) / (tE - tS)),
+    filo: () => { costruisciFili(); segFilo.rifai(); segPunto.rifai(); }      // dopo un filtro del catalogo
+  };
 
   const rifai = () => {
     misura();

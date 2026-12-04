@@ -78,35 +78,89 @@
     `<path d="${VIA_SPAGO}" stroke="#E6CFA4" stroke-width=".8" stroke-dasharray="2.2 3"/></g>` +
     '<circle cx="22" cy="8" r="4.2" fill="#B08D5E"/><path d="M19.3 6.7l5 2.8M20.1 10.1l3.8-4.4" stroke="#E6CFA4" stroke-width=".9" stroke-linecap="round"/></svg>';
 
-  if (griglia) {
-    griglia.replaceChildren(...S.borse.map((b, i) => {
-      const li = el('li', 'carta' + (b.formato ? ` carta--${b.formato}` : '') + (b.venduta ? ' carta--venduta' : ''));
-      li.dataset.entra = '';
-      li.id = `borsa-${b.id}`;                                   // il link diretto a una borsa porta anche al suo posto nel catalogo
-      const a = el('a');
-      a.href = `#borsa-${b.id}`;
-      a.dataset.borsa = b.id;
-      const foto = el('span', 'carta-foto');
-      foto.style.setProperty('--fuoco', b.fuoco || '50% 60%');
-      foto.style.setProperty('--zoom', b.zoom || 1);
-      const img = el('img');
-      img.loading = 'lazy';
-      img.decoding = 'async';
-      img.width = b.larga; img.height = b.alta;
-      img.sizes = b.formato ? '(max-width: 599px) 94vw, (max-width: 899px) 64vw, 46vw' : '(max-width: 599px) 50vw, (max-width: 899px) 31vw, 23vw';
-      img.srcset = srcset(cartella, b.foto, b.misure);
-      img.src = `${cartella}${b.foto}-${b.misure[0]}.webp`;
-      img.alt = b.alt || b.nome;
-      foto.append(img);
-      if (stato(b)) foto.append(el('span', 'stato' + (b.venduta ? ' stato--venduta' : ''), stato(b)));
-      const tag = el('span', 'cartellino');
-      tag.style.setProperty('--inclina', pendenze[i % pendenze.length] + 'deg');
-      tag.innerHTML = SPAGO + '<span class="occhiello"></span>';
-      tag.append(el('span', 'cartellino-nome', b.nome), el('span', 'cartellino-prezzo', b.venduta ? 'Venduta' : prezzo(b)));
-      a.append(foto, tag);
-      li.append(a);
-      return li;
-    }));
+  const carte = S.borse.map((b, i) => {
+    const li = el('li', 'carta' + (b.venduta ? ' carta--venduta' : ''));
+    li.dataset.entra = '';
+    li.id = `borsa-${b.id}`;                                     // il link diretto a una borsa porta anche al suo posto nel catalogo
+    const a = el('a');
+    a.href = `#borsa-${b.id}`;
+    a.dataset.borsa = b.id;
+    const foto = el('span', 'carta-foto');
+    foto.style.setProperty('--fuoco', b.fuoco || '50% 60%');
+    foto.style.setProperty('--zoom', b.zoom || 1);
+    const img = el('img');
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.width = b.larga; img.height = b.alta;
+    img.alt = b.alt || b.nome;
+    foto.append(img);
+    if (stato(b)) foto.append(el('span', 'stato' + (b.venduta ? ' stato--venduta' : ''), stato(b)));
+    const tag = el('span', 'cartellino');
+    tag.style.setProperty('--inclina', pendenze[i % pendenze.length] + 'deg');
+    tag.innerHTML = SPAGO + '<span class="occhiello"></span>';
+    tag.append(el('span', 'cartellino-nome', b.nome), el('span', 'cartellino-prezzo', b.venduta ? 'Venduta' : prezzo(b)));
+    a.append(foto, tag);
+    li.append(a);
+    return { b, li, img };
+  });
+  griglia.replaceChildren(...carte.map(c => c.li));
+
+  /* Le righe sono sempre piene: 11 borse su 2 colonne diventano 1 + 2 + 2…, su 4 colonne 3 + 4 + 4.
+     Cosi' non resta mai un buco, qualunque filtro si scelga. */
+  let tipo = '';                                                 // filtro scelto ('' = tutte)
+  const visibili = () => carte.filter(c => !tipo || c.b.tipo === tipo);
+  const disponi = () => {
+    const v = visibili(), colonne = innerWidth < 600 ? 2 : innerWidth < 900 ? 3 : 4;
+    const righe = Math.ceil(v.length / colonne) || 1, base = Math.floor(v.length / righe), inPiu = v.length % righe;
+    const massimo = colonne === 2 ? 12 : colonne === 3 ? 6 : 4;  // quanto puo' allargarsi una borsa (in dodicesimi)
+    carte.forEach(c => { c.li.hidden = !v.includes(c); });
+    for (let r = 0, k = 0; r < righe; r++) {
+      const q = base + (r >= righe - inPiu ? 1 : 0), span = Math.min(massimo, 12 / (q || 1));
+      for (let j = 0; j < q; j++, k++) {
+        const c = v[k];
+        c.li.style.setProperty('--span', span);
+        c.li.classList.toggle('carta--ampia', span > 12 / colonne);
+        c.img.sizes = Math.ceil(span / 12 * 96) + 'vw';
+        if (!c.img.srcset) {
+          c.img.srcset = srcset(cartella, c.b.foto, c.b.misure);
+          c.img.src = `${cartella}${c.b.foto}-${c.b.misure[0]}.webp`;
+        }
+      }
+    }
+  };
+  disponi();
+  let larghezza = innerWidth;
+  addEventListener('resize', () => { if (innerWidth !== larghezza) { larghezza = innerWidth; disponi(); } });
+
+  /* ---------- FILTRI DEL CATALOGO ---------- */
+  const filtri = $('[data-filtri]'), conta = $('[data-conta]'), catalogo = $('#catalogo');
+  const tipi = (S.tipi || []).filter(x => S.borse.some(b => b.tipo === x));
+  const pastiglie = [['', 'Tutte'], ...tipi.map(x => [x, x])].map(([valore, testo]) => {
+    const p = el('button', 'pastiglia', testo);
+    p.type = 'button';
+    p.setAttribute('aria-pressed', String(valore === tipo));
+    p.addEventListener('click', () => filtra(valore));
+    return { p, valore };
+  });
+  filtri.replaceChildren(...pastiglie.map(x => x.p));
+  filtri.hidden = tipi.length < 2;
+  function filtra(nuovo) {
+    if (nuovo === tipo) return;
+    tipo = nuovo;
+    pastiglie.forEach(x => x.p.setAttribute('aria-pressed', String(x.valore === tipo)));
+    const cambia = () => {
+      disponi();
+      const n = visibili().length;
+      conta.textContent = n === 1 ? '1 borsa' : `${n} borse`;    // lo leggono gli screen reader
+      if (window.SCENA) window.SCENA.filo();                     // il filo si ridisegna sulla nuova griglia
+    };
+    if (fermo) { cambia(); return; }
+    catalogo.classList.add('cambia');
+    setTimeout(() => {
+      cambia();
+      visibili().forEach(c => c.li.classList.add('entrato'));
+      requestAnimationFrame(() => requestAnimationFrame(() => catalogo.classList.remove('cambia')));
+    }, 230);
   }
 
   /* ---------- SCHEDA ---------- */
@@ -201,9 +255,10 @@
   scheda.addEventListener('click', e => { if (e.target === scheda) indietro(senzaHash()); });
 
   const passa = verso => {
-    const i = S.borse.findIndex(b => b.id === aperta);
-    const n = S.borse[(i + verso + S.borse.length) % S.borse.length];
-    vai(`#borsa-${n.id}`, true);
+    let lista = visibili().map(c => c.b);                        // le frecce seguono il filtro scelto
+    if (!lista.some(b => b.id === aperta)) lista = S.borse;
+    const i = lista.findIndex(b => b.id === aperta);
+    vai(`#borsa-${lista[(i + verso + lista.length) % lista.length].id}`, true);
   };
   $('[data-prima]').addEventListener('click', () => passa(-1));
   $('[data-dopo]').addEventListener('click', () => passa(1));
