@@ -3,8 +3,8 @@
 Sito: bozza per la cliente delle borse all'uncinetto. Si pubblica solo quando è completo.
 
 - [x] 0. Progetto creato, foto originali escluse dal repository
-- [ ] 1. Foto: via i metadati, WebP in più misure, prova di scontorno
-- [ ] 2. Direzione grafica: colori presi dalle foto, font, grana
+- [x] 1. Foto: via i metadati, WebP in più misure, prova di scontorno
+- [x] 2. Direzione grafica: colori presi dalle foto, font, grana
 - [ ] 3. Struttura della pagina e config.js
 - [ ] 4. Effetti allo scorrimento
 - [ ] 5. Catalogo, scheda della borsa, WhatsApp

@@ -12,3 +12,16 @@ Una riga per scelta: cosa ho deciso e perché.
 
 ## Privacy del repository
 - I commit usano l'email anonima di GitHub, così la tua email vera non finisce online.
+
+## Foto
+- 9 foto su 11 sono larghe 896 px o meno, quindi nessuna WebP supera quella misura. Le due orizzontali arrivano a 1195 px.
+- Le foto non avevano la posizione GPS. Ho tolto comunque tutti i metadati.
+- Scontorno: provati due modelli in locale (isnet e birefnet). Uso birefnet, perché i bordi dei punti sono netti anche su fondo scuro.
+- Borse della scena: ocra con frange, marrone con anelli, nera con paillettes, shopper con cuore, bordeaux con filo dorato. Insieme mostrano tutti i dettagli richiesti.
+- La borsa con il ciondolo a cuore non è nella scena: una foglia copre il suo angolo, quindi non si scontorna bene.
+- Primo piano del punto: ritagliato dalla clutch bordeaux, con le righe raddrizzate. È lo stesso colore del filo.
+
+## Grafica
+- Foto di apertura: la clutch bordeaux. Ha molto muro libero per il nome e dà il colore al filo.
+- Font: Sorts Mill Goudy (titoli), Figtree (testi), La Belle Aurore (solo cartellini).
+- GSAP e ScrollTrigger 3.15.1 sono copiati in `assets/js/lib/`.
