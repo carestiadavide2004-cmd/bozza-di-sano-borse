@@ -171,7 +171,7 @@ window.SITO = {
       borsa: "clutch-nera-paillettes",
       ritaglio: "nera-paillettes", misure: [360, 560, 606], larga: 606, alta: 546,
       didascalie: [
-        { testo: "Manico|rivestito", punto: [44, 7],  telefono: [0, -14],  computer: [-12, 2],  lato: "sx" },
+        { testo: "Manico|rivestito", punto: [44, 7],  telefono: [0, -14],  computer: [-12, 27],  lato: "sx" },
         { testo: "Paillettes|lucide", punto: [64, 69], telefono: [104, 114], computer: [114, 58], lato: "dx" }
       ]
     },
@@ -179,7 +179,7 @@ window.SITO = {
       borsa: "shopper-marrone-cuore",
       ritaglio: "shopper-marrone-cuore", misure: [360, 560, 790], larga: 790, alta: 763,
       didascalie: [
-        { testo: "Manici|ad arco",     punto: [40, 9],  telefono: [0, -1],   computer: [-12, 6],  lato: "sx" },
+        { testo: "Manici|ad arco",     punto: [40, 9],  telefono: [0, -1],   computer: [-11, 27],  lato: "sx" },
         { testo: "Cuore|con perlina",  punto: [82, 47], telefono: [104, -1], computer: [114, 50], lato: "dx" }
       ]
     },
@@ -188,7 +188,7 @@ window.SITO = {
       ritaglio: "bordeaux-filo-dorato", misure: [360, 560, 644], larga: 644, alta: 563,
       didascalie: [
         { testo: "Bordo|intrecciato", punto: [84, 19], telefono: [104, -7], computer: [112, 6],  lato: "dx" },
-        { testo: "Filo|dorato",       punto: [23, 15], telefono: [-3, -4],  computer: [-12, 30], lato: "sx" }
+        { testo: "Filo|dorato",       punto: [23, 15], telefono: [-3, -4],  computer: [-12, 32], lato: "sx" }
       ]
     }
   ]

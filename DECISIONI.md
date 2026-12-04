@@ -35,3 +35,17 @@ Una riga per scelta: cosa ho deciso e perché.
 - Il tasto indietro del telefono chiude prima la foto, poi la scheda.
 - Con il movimento ridotto, o se GSAP non si carica, tutto resta fermo e visibile.
 - La barra fissa del telefono ha due pulsanti: "Le borse" e "WhatsApp".
+
+## I 5 punti più deboli trovati prima di pubblicare (tutti sistemati)
+1. Leggibilità: su computer due didascalie finivano sopra il titolo "una alla volta". Spostate più in basso.
+2. Foto: sul telefono la borsa dell'apertura toccava il bordo destro. Ora è al centro.
+3. Spazi: su computer le borse in scena erano piccole. Ora sono più grandi e un po' a destra del titolo.
+4. Foto: nel catalogo su computer la shopper era tagliata ai lati. Ora si vede tutta.
+5. Fluidità: l'ombra dell'uncinetto era un filtro che si ridisegnava di continuo. Ora è un disegno leggero.
+
+Sistemati anche: il menu che passava sopra la borsa dell'apertura, i nodi del filo che finivano davanti alle borse,
+il ricciolo del filo (ora si incrocia come un filo vero), la foto dell'apertura su tablet, il telefono girato in orizzontale.
+
+## Altre scelte
+- Borsa venduta: il prezzo sparisce e il pulsante diventa "Chiedi informazioni". Il messaggio WhatsApp resta lo stesso.
+- `404.html` usa la cartella `/bozza-di-sano-borse/`: se il sito cambia indirizzo va aggiornata la riga `<base>`.

@@ -23,6 +23,7 @@
   const rallenta = t => 1 - Math.pow(1 - t, 3);
   const accelera = t => t * t * t;
   const grande = () => innerWidth >= 900;
+  const girato = () => innerWidth >= 560 && innerWidth < 900 && innerHeight <= 540;   // telefono in orizzontale
 
   /* =======================================================
      DISEGNO DEL FILO
@@ -32,27 +33,29 @@
     ocra:     { filo: '#C08C3E', luce: '#F0D7A4', ombra: 'rgba(30,8,12,.42)' }
   };
 
-  /* linea morbida che passa per tutti i punti */
+  /* linea morbida che passa per tutti i punti: le maniglie sono lunghe un terzo del tratto,
+     cosi' non si formano spigoli quando i punti sono vicini e poi lontani */
   const curva = p => {
     let d = `M${p[0].x.toFixed(1)} ${p[0].y.toFixed(1)}`;
     for (let i = 0; i < p.length - 1; i++) {
       const a = p[i - 1] || p[i], b = p[i], c = p[i + 1], e = p[i + 2] || c;
-      d += `C${(b.x + (c.x - a.x) / 6).toFixed(1)} ${(b.y + (c.y - a.y) / 6).toFixed(1)} ` +
-           `${(c.x - (e.x - b.x) / 6).toFixed(1)} ${(c.y - (e.y - b.y) / 6).toFixed(1)} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`;
+      const l = Math.hypot(c.x - b.x, c.y - b.y) * .36;
+      const m1 = Math.hypot(c.x - a.x, c.y - a.y) || 1, m2 = Math.hypot(e.x - b.x, e.y - b.y) || 1;
+      d += `C${(b.x + (c.x - a.x) / m1 * l).toFixed(1)} ${(b.y + (c.y - a.y) / m1 * l).toFixed(1)} ` +
+           `${(c.x - (e.x - b.x) / m2 * l).toFixed(1)} ${(c.y - (e.y - b.y) / m2 * l).toFixed(1)} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`;
     }
     return d;
   };
 
   /* un ricciolo: il filo arriva in (x, y) andando in direzione "dir" (gradi: 0 destra, 90 giu'),
-     fa un giro completo di raggio r e riparte. verso 1 = gira a destra, -1 = gira a sinistra */
+     fa un cappio che si incrocia, come un filo vero, e riparte nella stessa direzione.
+     r = mezza altezza del cappio. verso 1 = cappio a destra del cammino, -1 = a sinistra */
   const ricciolo = (x, y, r, dir, verso = 1) => {
-    const g = Math.PI / 180, a0 = dir - 90 * verso;
-    const cx = x - r * Math.cos(a0 * g), cy = y - r * Math.sin(a0 * g);
-    const p = [];
-    for (let k = -46; k <= 406; k += 45.2) {
-      const fuori = k < 0 ? -k / 46 : k > 360 ? (k - 360) / 46 : 0;         // si apre dove il filo si incrocia
-      const a = (a0 + k * verso) * g, rr = r * (1 + .34 * fuori);
-      p.push({ x: cx + Math.cos(a) * rr, y: cy + Math.sin(a) * rr * .9 });
+    const g = dir * Math.PI / 180, dx = Math.cos(g), dy = Math.sin(g), nx = -dy * verso, ny = dx * verso;
+    const b = r * 1.08, a = b * .25, p = [];
+    for (let i = 0; i <= 12; i++) {
+      const t = Math.PI * (i / 6 - 1), lungo = a * t - b * Math.sin(t), largo = b * (1 + Math.cos(t));
+      p.push({ x: x + dx * lungo + nx * largo, y: y + dy * lungo + ny * largo });
     }
     return p;
   };
@@ -155,7 +158,7 @@
 
   /* Linee cucite: dal dettaglio alla scritta, misurate sullo schermo vero */
   const misuraNote = () => {
-    const pc = grande();
+    const pc = grande() || girato();
     for (const p of posti) {
       const c = p.corpo.getBoundingClientRect();
       for (const d of p.didascalie) {
@@ -224,7 +227,7 @@
       acceso.append(
         svgEl('ellipse', { cx: 1.2, cy: 2.4, rx: 8.4, ry: 6.6, fill: 'rgba(47,34,30,.24)' }),
         svgEl('path', { d: 'M-8.4 1C-9.4-4.6-3.6-8.2 1-7 6.6-5.6 9.6-1.6 8.2 3 6.8 7.4 1 8 -3.2 6.6-6 5.7-8 4-8.4 1Z', fill: '#742438' }),
-        svgEl('path', { d: 'M-6.4-1.600C-2-4.4 3.4-3.4 7 .4M-6.6 2.600C-2.4.2 2.8 1.6 5.2 5M-2.6-6C1-5.8 4.6-4.6 6.8-2.2', stroke: '#B65F72', 'stroke-width': 1.1 })
+        svgEl('path', { d: 'M-6.4-1.6C-2-4.4 3.4-3.4 7 .4M-6.6 2.6C-2.4.2 2.8 1.6 5.2 5M-2.6-6C1-5.8 4.6-4.6 6.8-2.2', stroke: '#B65F72', 'stroke-width': 1.1 })
       );
       g.append(spento, acceso);
       gn.append(g);
@@ -397,10 +400,10 @@
     const sx = c.x - A0.x + em * .0, sy = c.y - A0.y - em * .045;
     const bx = b.x - A0.x, by = b.y - A0.y;
     let pA;
-    if (pc) {
+    if (pc || girato()) {
       pA = [P(sx - em * .05, sy), P(sx + em * .22, sy - em * .06), ...ricciolo(sx + em * .56, sy - em * .1, em * .19, -6, 1),
         P(sx + em * 1.05, sy - em * .08), P(bx + b.w * .14, by + b.h * .55), P(bx + b.w * .34, by + b.h * .78), P(bx + b.w * .42, by + b.h * 1.0),
-        P(bx + b.w * .3, by + b.h * 1.13), P(W * .44, A0.h * .905), P(W * .26, A0.h * .93), P(fx + 60, A0.h * .965), P(fx + 4, A0.h * .99), P(fx, A0.h)];
+        P(bx + b.w * .3, by + b.h * 1.13), P(W * .44, A0.h * .885), P(W * .26, A0.h * .893), P(fx + W * .084, A0.h * .91), P(fx + W * .028, A0.h * .933), P(fx + W * .004, A0.h * .968), P(fx, A0.h)];
     } else {
       const rx = Math.min(W - em * .34, sx + em * .62);
       pA = [P(sx - em * .05, sy), P(sx + em * .16, sy + em * .02), P(rx - em * .14, sy + em * .2), ...ricciolo(rx, sy + em * .56, em * .17, 84, -1),
@@ -420,7 +423,7 @@
     const tx = T.right - Pp.left, ty = T.bottom - Pp.top;
     const xFine = pc ? W * .66 : W - 11;
     const pE = pc
-      ? [P(tx - 60, ty - 6), P(tx - 44, ty + 24), P(tx + 40, mix(ty, Pp.height, .56)), P(xFine - 30, mix(ty, Pp.height, .78)), P(xFine, Pp.height)]
+      ? [P(tx - 60, ty - 6), P(tx - 44, ty + 24), P(tx + 10, mix(ty, Pp.height, .46)), P(xFine - 120, mix(ty, Pp.height, .6)), P(xFine - 40, mix(ty, Pp.height, .72)), P(xFine - 6, mix(ty, Pp.height, .88)), P(xFine, Pp.height)]
       : [P(tx - 26, ty - 4), P(tx - 8, ty + 22), P(W - 16, ty + 70), P(W - 9, mix(ty, Pp.height, .6)), P(xFine, Pp.height)];
     fili['punto-esce'] = { fette: stendi($('[data-filo="punto-esce"]'), curva(pE), W, Pp.height, 'bordeaux'), da: ty - 8, alta: Pp.height };
 
@@ -440,7 +443,7 @@
     const giuDi = i => righe[i + 1] || (C.h - 120);
     if (pc) {
       /* dal bordo alto, un ricciolo accanto al titolo, poi scende serpeggiando dietro le borse */
-      pC.push(...ricciolo(xFine + 6, 70, 26, 96, 1), P(W * .63, righe[0] - 26));
+      pC.push(P(xFine + 8, 40), ...ricciolo(xFine + 8, 110, 34, 98, 1), P(xFine - 26, mix(110, righe[0], .62)), P(W * .64, righe[0] - 8));
       righe.forEach((y, i) => {
         const lato = i % 2 ? -1 : 1;
         if (i) pC.push(P(W * (.5 - lato * .12), y - 26));
@@ -454,7 +457,8 @@
       });
     }
     const daSx = righe.length % 2 === 0 ? -1 : 1;                // da che parte arriva l'ultima curva
-    pC.push(P(W * .5 + daSx * W * .1, C.h - (pc ? 104 : 66)), P(W * .5 + daSx * 8, C.h - (pc ? 46 : 28)), P(W * .5, C.h));
+    const q = pc ? 1 : .62;
+    pC.push(P(W * .5 + daSx * W * .13, C.h - 122 * q), P(W * .5 + daSx * 44 * q, C.h - 88 * q), P(W * .5 + daSx * 8, C.h - 46 * q), P(W * .5, C.h));
     const inizioC = pC[0].y < 0 ? -pC[0].y : 0;
     const pC2 = pC.map(q => P(q.x, q.y + inizioC));
     const postoC = $('[data-filo="catalogo"]');
@@ -465,7 +469,7 @@
     const ch = $('#chiusura'), H = assoluto(ch), oc = assoluto($('.grande-cartellino > .occhiello'));
     const ox = oc.x - H.x + oc.w / 2, oy = oc.y - H.y + oc.h / 2;
     const u = pc ? 1.35 : 1, k = oy - 58 * u;                    // k = altezza del nodo
-    const d = curva([P(W * .5, 0), P(ox - 10, k * .3), P(ox + 12, k * .66), P(ox, k)]) +
+    const d = curva([P(W * .5, 0), P(W * .5 + 1, 14), P(ox - 10, k * .34), P(ox + 12, k * .66), P(ox, k)]) +
       `M${ox} ${k}C${ox - 34 * u} ${k - 58 * u} ${ox - 112 * u} ${k - 46 * u} ${ox - 92 * u} ${k + 2 * u}C${ox - 78 * u} ${k + 34 * u} ${ox - 30 * u} ${k + 18 * u} ${ox} ${k}` +
       `M${ox} ${k}C${ox + 30 * u} ${k - 62 * u} ${ox + 108 * u} ${k - 54 * u} ${ox + 96 * u} ${k - 4 * u}C${ox + 86 * u} ${k + 32 * u} ${ox + 34 * u} ${k + 20 * u} ${ox} ${k}` +
       `M${ox - 3} ${k}C${ox - 14 * u} ${k + 18 * u} ${ox - 10 * u} ${oy - 12} ${ox - 3} ${oy}` +
@@ -478,11 +482,11 @@
     const nodoCh = svgEl('g', { transform: `translate(${ox} ${k}) scale(${1.25 * u})` });
     nodoCh.append(
       svgEl('path', { d: 'M-8.4 1C-9.4-4.6-3.6-8.2 1-7 6.6-5.6 9.6-1.6 8.2 3 6.8 7.4 1 8 -3.2 6.6-6 5.7-8 4-8.4 1Z', fill: '#C08C3E' }),
-      svgEl('path', { d: 'M-6.4-1.600C-2-4.4 3.4-3.4 7 .4M-6.6 2.600C-2.4.2 2.8 1.6 5.2 5M-2.6-6C1-5.8 4.6-4.6 6.8-2.2', stroke: '#F0D7A4', 'stroke-width': 1.1, fill: 'none', 'stroke-linecap': 'round' })
+      svgEl('path', { d: 'M-6.4-1.6C-2-4.4 3.4-3.4 7 .4M-6.6 2.6C-2.4.2 2.8 1.6 5.2 5M-2.6-6C1-5.8 4.6-4.6 6.8-2.2', stroke: '#F0D7A4', 'stroke-width': 1.1, fill: 'none', 'stroke-linecap': 'round' })
     );
     if (ult[0]) ult[0].s.append(nodoCh);
     /* dove finisce il filo bordeaux e comincia quello ocra: un nodo li unisce */
-    const nodoSu = svgEl('g', { transform: `translate(${W * .5} 1) scale(1.05)` });
+    const nodoSu = svgEl('g', { transform: `translate(${W * .5 + 1} 12) scale(1.05)` });
     nodoSu.append(
       svgEl('path', { d: 'M-8.4 1C-9.4-4.6-3.6-8.2 1-7 6.6-5.6 9.6-1.6 8.2 3 6.8 7.4 1 8 -3.2 6.6-6 5.7-8 4-8.4 1Z', fill: '#C08C3E' }),
       svgEl('path', { d: 'M-6.4-1.6C-2-4.4 3.4-3.4 7 .4M-6.6 2.6C-2.4.2 2.8 1.6 5.2 5M-2.6-6C1-5.8 4.6-4.6 6.8-2.2', stroke: '#F0D7A4', 'stroke-width': 1.1, fill: 'none', 'stroke-linecap': 'round' })

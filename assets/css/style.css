@@ -123,7 +123,7 @@ em { font-style: italic; }
   }
   .testata.piena { background: var(--lino); }
   .testata.piena::after { opacity: .4; }
-  .marchio { font: 400 1.6rem/1 var(--serif); text-decoration: none; letter-spacing: -.01em; opacity: 0; transition: opacity .35s; }
+  .marchio { display: inline-flex; align-items: center; min-height: 48px; font: 400 1.6rem/1 var(--serif); text-decoration: none; letter-spacing: -.01em; opacity: 0; transition: opacity .35s; }
   .testata.piena .marchio { opacity: 1; }
   .menu { display: flex; gap: 36px; }
   .menu a { position: relative; text-decoration: none; font-weight: 500; padding: 10px 0; }
@@ -150,10 +150,11 @@ em { font-style: italic; }
 }
 .quadro {
   position: absolute; left: 50%; bottom: var(--sotto);
-  width: max(100%, 62svh); aspect-ratio: 896 / 1195; transform: translateX(-50%);
+  width: max(100%, 57svh); aspect-ratio: 896 / 1195; transform: translateX(-51.9%);
 }
 .quadro img { width: 100%; height: 100%; }
 .quadro--foto { z-index: 0; -webkit-mask: linear-gradient(transparent 3%, #000 33%); mask: linear-gradient(transparent 3%, #000 33%); }
+.quadro--foto::after { content: ""; position: absolute; inset: auto 0 0; height: 15%; background: linear-gradient(rgba(227, 218, 203, 0), rgba(227, 218, 203, .8) 62%, #E3DACB); }
 .filo-posto[data-filo="apertura"] { z-index: 1; }
 .quadro--borsa { z-index: 2; pointer-events: none; }
 .quadro--borsa img { position: absolute; left: 15.96%; top: 34.9%; width: 71.875%; height: auto; }
@@ -165,17 +166,18 @@ h1 .riga--corsiva { font-style: italic; color: var(--bordeaux); margin-left: .52
 .apertura-azione { position: absolute; z-index: 4; left: 0; right: 0; bottom: calc(var(--sotto) + 22px); text-align: center; }
 
 @media (min-width: 600px) and (max-width: 899px) {
-  h1 { font-size: 22vw; }
+  h1 { font-size: min(20vw, 15svh); }
   .sottotitolo { font-size: 1.6rem; }
-  .quadro { width: max(88%, 60svh); }
+  .quadro { bottom: calc(var(--sotto) - 9svh); }
+  .quadro--foto::after { bottom: calc(9svh - var(--sotto)); }
 }
 @media (min-width: 900px) {
   .apertura { min-height: 620px; }
   .quadro { left: auto; right: 0; transform: none; width: max(57vw, 75svh); }
   .quadro--foto {
-    -webkit-mask: linear-gradient(90deg, transparent 9%, rgba(0, 0, 0, .5) 26%, #000 52%), linear-gradient(transparent 14%, #000 40%);
+    -webkit-mask: linear-gradient(90deg, transparent 12%, rgba(0, 0, 0, .3) 28%, rgba(0, 0, 0, .8) 46%, #000 60%), linear-gradient(transparent 14%, #000 40%);
     -webkit-mask-composite: source-in;
-    mask: linear-gradient(90deg, transparent 9%, rgba(0, 0, 0, .5) 26%, #000 52%), linear-gradient(transparent 14%, #000 40%);
+    mask: linear-gradient(90deg, transparent 12%, rgba(0, 0, 0, .3) 28%, rgba(0, 0, 0, .8) 46%, #000 60%), linear-gradient(transparent 14%, #000 40%);
     mask-composite: intersect;
   }
   .apertura-testo { position: absolute; left: 0; top: 47%; transform: translateY(-58%); padding-top: 0; }
@@ -199,7 +201,7 @@ h1 .riga--corsiva { font-style: italic; color: var(--bordeaux); margin-left: .52
     linear-gradient(112deg, transparent 22%, rgba(255, 248, 232, .62) 30%, rgba(255, 248, 232, .5) 41%, transparent 47%, transparent 51%, rgba(255, 248, 232, .42) 55%, transparent 66%);
   -webkit-mask: linear-gradient(transparent, #000 25%, #000 45%, transparent 72%); mask: linear-gradient(transparent, #000 25%, #000 45%, transparent 72%);
 }
-.guida { position: absolute; z-index: 3; left: 0; top: 0; bottom: 0; width: 100%; pointer-events: none; }
+.guida { position: absolute; z-index: 1; left: 0; top: 0; bottom: 0; width: 100%; pointer-events: none; }
 .guida svg { position: absolute; left: 0; top: 0; overflow: visible; max-width: none; }
 .titolo-scena { position: absolute; z-index: 4; left: calc(var(--filo-x) + 26px); right: var(--m); top: calc(env(safe-area-inset-top, 0px) + 26px); font-size: clamp(1.85rem, 7.6vw, 3rem); }
 .titolo-scena em { color: var(--bordeaux); }
@@ -208,7 +210,7 @@ h1 .riga--corsiva { font-style: italic; color: var(--bordeaux); margin-left: .52
 .corpo {
   position: absolute; left: 50%; bottom: calc(100% - var(--pav));
   width: min(var(--lb), calc(var(--hb) * var(--r))); aspect-ratio: var(--r);
-  margin-left: calc(min(var(--lb), calc(var(--hb) * var(--r))) / -2 + 6px);
+  margin-left: calc(min(var(--lb), calc(var(--hb) * var(--r))) / -2 + var(--sposta, 6px));
   perspective: 1000px; perspective-origin: 50% 42%;
 }
 .gira { position: absolute; inset: 0; transform-style: preserve-3d; -webkit-transform-style: preserve-3d; transform-origin: 50% 62%; will-change: transform; }
@@ -235,7 +237,7 @@ h1 .riga--corsiva { font-style: italic; color: var(--bordeaux); margin-left: .52
 .vedi { display: inline-flex; align-items: center; min-height: 46px; font-weight: 500; color: var(--bordeaux); }
 
 @media (min-width: 900px) {
-  .palco { --pav: 68%; --lb: min(38vw, 600px); --hb: 50svh; }
+  .palco { --pav: 70%; --lb: min(40vw, 640px); --hb: 54svh; --sposta: 2.4vw; }
   .titolo-scena { left: calc(var(--filo-x) + 64px); top: 112px; right: auto; font-size: clamp(2.4rem, 3.6vw, 3.6rem); }
   .titolo-scena em { display: block; }
   .corpo { perspective: 1500px; }
@@ -243,7 +245,7 @@ h1 .riga--corsiva { font-style: italic; color: var(--bordeaux); margin-left: .52
   .nota span { display: inline; }
   .nota--dx { transform: translate(0, -50%); text-align: left; }
   .nota--sx { transform: translate(-100%, -50%); }
-  .nome-scena { left: 0; right: 0; bottom: 7svh; text-align: center; }
+  .nome-scena { left: calc(var(--sposta) * 2); right: 0; bottom: 6svh; text-align: center; }
   .nome-scena h3 { font-size: clamp(2.2rem, 3.2vw, 3.2rem); }
 }
 
@@ -272,7 +274,7 @@ h1 .riga--corsiva { font-style: italic; color: var(--bordeaux); margin-left: .52
   position: absolute; z-index: 4; left: -5px; top: -11px; width: 100px; height: 3px; transform-origin: 0 50%; border-radius: 2px;
   background: repeating-linear-gradient(100deg, #742438 0 5px, #8F3B50 5px 8px); box-shadow: 0 2px 2px rgba(47, 34, 30, .22);
 }
-.uncinetto { position: absolute; z-index: 5; left: 0; top: 0; width: 250px; height: 25px; margin: -13px 0 0 -5px; transform-origin: 5px 13px; filter: drop-shadow(0 5px 5px rgba(47, 34, 30, .3)); max-width: none; overflow: visible; }
+.uncinetto { position: absolute; z-index: 5; left: 0; top: 0; width: 250px; height: 25px; margin: -13px 0 0 -5px; transform-origin: 5px 13px; max-width: none; overflow: visible; will-change: transform; }
 .titolo-punto {
   position: absolute; z-index: 2; left: var(--m); right: var(--m); bottom: calc(var(--sotto) + 4svh);
   font-size: min(21vw, 13svh); line-height: .84; letter-spacing: -.03em;
@@ -330,7 +332,7 @@ h1 .riga--corsiva { font-style: italic; color: var(--bordeaux); margin-left: .52
 .cartellino::before { background: rgba(47, 34, 30, .17); transform: translate(2px, 4px); }
 .cartellino::after { background: var(--grana), linear-gradient(170deg, #F9F1E2, #EFE2CA); }
 .occhiello {
-  position: absolute; left: 9px; top: 50%; width: 13px; height: 13px; margin-top: -6.500px; border-radius: 50%;
+  position: absolute; left: 9px; top: 50%; width: 13px; height: 13px; margin-top: -6.5px; border-radius: 50%;
   background: #5b4636; border: 3px solid var(--oro); box-shadow: 0 0 0 .8px #8A6A3C, inset 0 1px 2px rgba(0, 0, 0, .5);
 }
 .spago { position: absolute; left: -2px; bottom: 50%; width: 54px; height: 62px; margin-bottom: -4px; overflow: visible; pointer-events: none; }
@@ -357,7 +359,8 @@ h1 .riga--corsiva { font-style: italic; color: var(--bordeaux); margin-left: .52
 @media (min-width: 900px) {
   .catalogo { padding-top: 150px; padding-bottom: 170px; }
   .catalogo-testa { display: flex; align-items: baseline; gap: 40px; margin-bottom: 56px; }
-  .griglia { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 54px 28px; }
+  .griglia { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 50px 28px; }
+  .carta--larga .carta-foto { flex: none; aspect-ratio: 1.56; }
   .cartellino { padding-left: 46px; min-height: 70px; width: calc(100% - 14px); }
   .cartellino-nome { font-size: 1.56rem; }
   .occhiello { left: 15px; }
@@ -398,6 +401,7 @@ h1 .riga--corsiva { font-style: italic; color: var(--bordeaux); margin-left: .52
 .piede .cucitura { color: var(--cipria); opacity: .4; margin-bottom: 40px; }
 .piede-nome { font: 400 2rem/1 var(--serif); color: var(--lino); margin-bottom: 18px; }
 .piede-dati { max-width: 46em; }
+.piede-dati span { display: inline-block; }
 .piede-link { margin-top: 10px; }
 .piede-link a { display: inline-flex; align-items: center; min-height: 46px; color: var(--lino); }
 @media (min-width: 900px) {
@@ -444,7 +448,8 @@ h1 .riga--corsiva { font-style: italic; color: var(--bordeaux); margin-left: .52
 .scheda-dettagli li { position: relative; padding: 5px 0 5px 26px; }
 .scheda-dettagli li::before { content: ""; position: absolute; left: 0; top: 1.08em; width: 14px; height: 2px; border-radius: 2px; background: var(--ocra); }
 .scheda-prezzo { margin: 20px 0 4px; font: italic 400 1.5rem/1.2 var(--serif); color: var(--bordeaux); }
-.scheda-nota { font-size: .9375rem; color: var(--cacao-chiaro); }
+.scheda-nota { margin-top: 16px; font-size: .9375rem; color: var(--cacao-chiaro); }
+.scheda-prezzo:not([hidden]) + .scheda-nota { margin-top: 0; }
 .scheda-azione { position: sticky; bottom: 0; margin: 12px calc(var(--m) * -1) 0; padding: 12px var(--m) calc(14px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(rgba(246, 240, 229, 0), var(--lino) 22%); }
 .js .scheda[open] .scheda-foglio { animation: sale .5s var(--piano); }
 @keyframes sale { from { transform: translateY(28px); opacity: 0; } }
@@ -493,6 +498,41 @@ h1 .riga--corsiva { font-style: italic; color: var(--bordeaux); margin-left: .52
 .da-inserire { background: #F3DDA8; padding: 1px 6px; border-radius: 2px; }
 
 /* =========================================================
+   TABLET E TELEFONO GIRATO
+   ========================================================= */
+@media (min-width: 600px) and (max-width: 899px) {
+  .palco { --lb: min(66vw, 560px); }
+  .titolo-punto { font-size: min(17vw, 11.2svh); }
+  .nota { font-size: 1.4rem; }
+}
+@media (min-width: 560px) and (max-width: 899px) and (max-height: 540px) {
+  .apertura { min-height: 320px; }
+  .quadro { left: auto; right: 0; transform: none; bottom: calc(var(--sotto) - 18svh); width: min(50vw, 96svh); }
+  .quadro--foto {
+    -webkit-mask: linear-gradient(90deg, transparent 10%, #000 60%), linear-gradient(transparent 4%, #000 34%);
+    -webkit-mask-composite: source-in;
+    mask: linear-gradient(90deg, transparent 10%, #000 60%), linear-gradient(transparent 4%, #000 34%);
+    mask-composite: intersect;
+  }
+  h1 { font-size: min(12.5vw, 29svh); }
+  .sottotitolo { margin-top: 10px; font-size: 1.2rem; }
+  .apertura-azione { left: var(--m); right: auto; bottom: calc(var(--sotto) + 14px); text-align: left; }
+  .apertura-azione .btn { min-height: 48px; padding: 10px 26px; }
+  .palco { min-height: 320px; --pav: 72%; --lb: 40vw; --hb: 48svh; }
+  .titolo-scena { top: 14px; font-size: 1.4rem; right: auto; }
+  .nota { font-size: 1.1rem; white-space: nowrap; }
+  .nota span { display: inline; }
+  .nota--dx { transform: translate(0, -50%); text-align: left; }
+  .nota--sx { transform: translate(-100%, -50%); }
+  .nome-scena { left: auto; right: var(--m); bottom: calc(var(--sotto) + 2px); max-width: 30vw; text-align: right; }
+  .nome-scena h3 { font-size: 1.25rem; }
+  .punto-palco { min-height: 320px; }
+  .telaio { top: 28px; right: 48vw; height: 56svh; }
+  .titolo-punto { left: 60vw; bottom: calc(var(--sotto) + 8svh); font-size: 19svh; }
+  .titolo-punto span:nth-child(3) { margin-left: 1.1em; }
+}
+
+/* =========================================================
    MOVIMENTO RIDOTTO (o librerie non caricate): tutto fermo, tutto visibile
    La classe "statico" la mette scene.js.
    ========================================================= */
@@ -500,6 +540,7 @@ html:not(.js) .scena { display: none; }
 .statico .scena { height: auto; }
 .statico .palco { position: relative; height: auto; padding: 110px 0 40px; overflow: clip; }
 .statico .posto { position: relative; inset: auto; height: 640px; min-height: 560px; visibility: visible; }
+@media (min-width: 900px) { .statico .palco { padding-top: 180px; } .statico .posto { height: 720px; } }
 .statico .punto-corsa { height: auto; }
 .statico .punto-palco { position: relative; }
 @media (prefers-reduced-motion: reduce) {

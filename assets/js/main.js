@@ -105,7 +105,7 @@
       const tag = el('span', 'cartellino');
       tag.style.setProperty('--inclina', pendenze[i % pendenze.length] + 'deg');
       tag.innerHTML = SPAGO + '<span class="occhiello"></span>';
-      tag.append(el('span', 'cartellino-nome', b.nome), el('span', 'cartellino-prezzo', prezzo(b)));
+      tag.append(el('span', 'cartellino-nome', b.nome), el('span', 'cartellino-prezzo', b.venduta ? 'Venduta' : prezzo(b)));
       a.append(foto, tag);
       li.append(a);
       return li;
@@ -133,6 +133,8 @@
     $('[data-scheda-nome]').textContent = b.nome;
     $('[data-scheda-dettagli]').replaceChildren(...(b.dettagli || []).map(d => el('li', '', d)));
     $('[data-scheda-prezzo]').textContent = prezzo(b);
+    $('[data-scheda-prezzo]').hidden = !!b.venduta;              // una borsa venduta non mostra il prezzo
+    $('[data-scheda-wa-testo]').textContent = b.venduta ? 'Chiedi informazioni' : 'Chiedila su WhatsApp';
     const st = $('[data-scheda-stato]');
     st.hidden = !stato(b);
     st.textContent = stato(b);
@@ -333,8 +335,11 @@
   /* ---------- TESTATA (computer) ---------- */
   const testata = $('[data-testata]');
   if (testata) {
-    new IntersectionObserver(([v]) => testata.classList.toggle('piena', !v.isIntersecting), { rootMargin: '-90px 0px 0px' })
-      .observe($('[data-apertura]'));
+    /* diventa piena appena si comincia a scorrere, cosi' il menu non passa mai sopra la borsa */
+    const spia = el('i');
+    spia.style.cssText = 'position:absolute;left:0;top:0;width:1px;height:48px;pointer-events:none';
+    document.body.append(spia);
+    new IntersectionObserver(([v]) => testata.classList.toggle('piena', !v.isIntersecting)).observe(spia);
   }
 
   /* ---------- ENTRATE DELICATE ---------- */
