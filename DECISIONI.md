@@ -90,3 +90,9 @@ il ricciolo del filo (ora si incrocia come un filo vero), la foto dell'apertura 
 - Per mettere una borsa in scena serve prima il ritaglio: se manca, l'interruttore apre subito lo scontorno.
 - Didascalie: lei tocca solo il punto del dettaglio. La posizione della scritta la calcola il sito. Le 5 borse importate tengono le posizioni sistemate a mano (campi tx, ty, cx, cy), finché lei non sposta il punto.
 - Importa: le borse importate ricordano anche il nome dei file già nel sito (`fotoSito`, `ritaglioSito`). Così il sito pubblico mostra le foto nitide di adesso, in più misure. Se lei cambia la prima foto o rifà lo scontorno, il sito passa alle foto nuove di Firestore.
+- Sito pubblico: `assets/js/dati.js` legge Firestore con richieste REST (niente SDK). Comincia solo dopo il primo scorrimento, quando la scena o il catalogo sono a meno di uno schermo. Provato: zero richieste all'apertura.
+- Se Firestore non risponde entro 8 secondi, dà errore o non ha borse, resta tutto come in config.js.
+- Quando arrivano i dati, catalogo e scena si ricostruiscono solo se qualcosa è cambiato davvero (la scena confronta una "firma" dei dati).
+- Scheda della borsa: con più foto compaiono piccole miniature sopra la foto. Le foto grandi si scaricano solo all'apertura della scheda, tutte in una richiesta.
+- Nessuna borsa in scena: la sezione sparisce e "Scopri le borse" porta al catalogo.
+- "Venduta": etichetta scura con un doppio filo dorato, in corsivo. "Su ordinazione": etichetta ocra.

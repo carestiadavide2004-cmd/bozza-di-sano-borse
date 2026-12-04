@@ -43,7 +43,7 @@ Tutto si cambia in `config.js`. Poi si lancia `node _strumenti/versione.mjs` e s
 - [x] 4. Pannello: Borse in scena (massimo 5, ordine, didascalie toccando la foto)
 - [x] 5. Scontorno nel browser (modello con licenza MIT o Apache, solo nel pannello) e prova sulle 11 foto
 - [x] 6. Pulsante "Importa le borse attuali"
-- [ ] 7. Sito pubblico: legge Firestore quando la sezione si avvicina, altrimenti config.js
+- [x] 7. Sito pubblico: legge Firestore quando la sezione si avvicina, altrimenti config.js
 - [ ] 8. privacy.html, DATI.md, ISTRUZIONI-PANNELLO.md
 - [ ] 9. Prova completa con Playwright sull'emulatore, 390 e 1440 px
 - [ ] 10. ?v=, commit, push, verifica online

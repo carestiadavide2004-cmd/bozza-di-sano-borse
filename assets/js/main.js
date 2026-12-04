@@ -15,6 +15,20 @@
     return n;
   };
   const fermo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* entrate delicate: si possono aggiungere elementi anche dopo (catalogo dal pannello) */
+  let io = null;
+  function osserva(nodi) {
+    if (fermo || !('IntersectionObserver' in window)) { nodi.forEach(n => n.classList.add('entrato')); return; }
+    if (!io) io = new IntersectionObserver(voci => {
+      voci.filter(v => v.isIntersecting).forEach((v, i) => {
+        v.target.style.setProperty('--i', Math.min(i, 4));
+        v.target.classList.add('entrato');
+        io.unobserve(v.target);
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    nodi.forEach(n => io.observe(n));
+  }
   const borsa = id => S.borse.find(b => b.id === id);
 
   /* ---------- WHATSAPP ---------- */
@@ -25,11 +39,12 @@
   const linkWA = testo => `https://wa.me/${numeroWA()}?text=${encodeURIComponent(testo)}`;
   const messaggioBorsa = b => S.messaggioBorsa.replace('{NOME}', b.nome);
 
-  $$('[data-wa="generale"]').forEach(a => {
+  const collegaWA = () => $$('[data-wa="generale"]').forEach(a => {
     a.href = linkWA(S.messaggioGenerale);
     a.target = '_blank';
     a.rel = 'noopener';
   });
+  collegaWA();
 
   /* ---------- TESTI DA CONFIG ---------- */
   const scrivi = (sel, testo) => { if (testo) $$(sel).forEach(n => { if (n.textContent !== testo) n.textContent = testo; }); };
@@ -54,11 +69,13 @@
   scrivi('[data-anno]', String(new Date().getFullYear()));
 
   const insta = $('[data-instagram]');
-  if (insta && S.instagram) {
-    const u = S.instagram.trim();
-    insta.href = /^https?:\/\//.test(u) ? u : 'https://www.instagram.com/' + u.replace(/^@/, '');
-    insta.hidden = false;
-  }
+  const collegaInsta = () => {
+    if (!insta) return;
+    const u = String(S.instagram || '').trim();
+    insta.hidden = !u;
+    if (u) insta.href = /^https?:\/\//.test(u) ? u : 'https://www.instagram.com/' + u.replace(/^@/, '');
+  };
+  collegaInsta();
 
   /* ---------- FOTO ---------- */
   const cartella = 'assets/img/borse/';
@@ -66,7 +83,7 @@
   const piuGrande = misure => misure[misure.length - 1];
   const VUOTA = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';   // un puntino trasparente, al posto di una foto non ancora scelta
   const prezzo = b => (b.prezzo && String(b.prezzo).trim()) || 'Prezzo su richiesta';
-  const stato = b => (b.venduta ? 'Venduta' : b.pezzoUnico ? 'Pezzo unico' : '');
+  const stato = b => (b.venduta ? 'Venduta' : b.pezzoUnico ? 'Pezzo unico' : b.suOrdinazione ? 'Su ordinazione' : '');
 
   /* ---------- CATALOGO ---------- */
   const griglia = $('[data-griglia]');
@@ -78,7 +95,8 @@
     `<path d="${VIA_SPAGO}" stroke="#E6CFA4" stroke-width=".8" stroke-dasharray="2.2 3"/></g>` +
     '<circle cx="22" cy="8" r="4.2" fill="#B08D5E"/><path d="M19.3 6.7l5 2.8M20.1 10.1l3.8-4.4" stroke="#E6CFA4" stroke-width=".9" stroke-linecap="round"/></svg>';
 
-  const carte = S.borse.map((b, i) => {
+  let carte = [];
+  const creaCarte = () => S.borse.map((b, i) => {
     const li = el('li', 'carta' + (b.venduta ? ' carta--venduta' : ''));
     li.dataset.entra = '';
     li.id = `borsa-${b.id}`;                                     // il link diretto a una borsa porta anche al suo posto nel catalogo
@@ -94,7 +112,7 @@
     img.width = b.larga; img.height = b.alta;
     img.alt = b.alt || b.nome;
     foto.append(img);
-    if (stato(b)) foto.append(el('span', 'stato' + (b.venduta ? ' stato--venduta' : ''), stato(b)));
+    if (stato(b)) foto.append(el('span', 'stato' + (b.venduta ? ' stato--venduta' : b.suOrdinazione ? ' stato--ordine' : ''), stato(b)));
     const tag = el('span', 'cartellino');
     tag.style.setProperty('--inclina', pendenze[i % pendenze.length] + 'deg');
     tag.innerHTML = SPAGO + '<span class="occhiello"></span>';
@@ -103,7 +121,6 @@
     li.append(a);
     return { b, li, img };
   });
-  griglia.replaceChildren(...carte.map(c => c.li));
 
   /* Le righe sono sempre piene: 11 borse su 2 colonne diventano 1 + 2 + 2…, su 4 colonne 3 + 4 + 4.
      Cosi' non resta mai un buco, qualunque filtro si scelga. */
@@ -121,29 +138,38 @@
         c.li.style.setProperty('--span', span);
         c.li.classList.toggle('carta--ampia', span > 12 / colonne);
         c.img.sizes = Math.ceil(span / 12 * 96) + 'vw';
-        if (!c.img.srcset) {
-          c.img.srcset = srcset(cartella, c.b.foto, c.b.misure);
-          c.img.src = `${cartella}${c.b.foto}-${c.b.misure[0]}.webp`;
+        if (!c.img.getAttribute('src')) {
+          if (c.b.foto) {                                        // foto gia' nel sito, in piu' misure
+            c.img.srcset = srcset(cartella, c.b.foto, c.b.misure);
+            c.img.src = `${cartella}${c.b.foto}-${c.b.misure[0]}.webp`;
+          } else c.img.src = c.b.mini;                           // miniatura dal pannello
         }
       }
     }
   };
-  disponi();
   let larghezza = innerWidth;
   addEventListener('resize', () => { if (innerWidth !== larghezza) { larghezza = innerWidth; disponi(); } });
 
   /* ---------- FILTRI DEL CATALOGO ---------- */
   const filtri = $('[data-filtri]'), conta = $('[data-conta]'), catalogo = $('#catalogo');
-  const tipi = (S.tipi || []).filter(x => S.borse.some(b => b.tipo === x));
-  const pastiglie = [['', 'Tutte'], ...tipi.map(x => [x, x])].map(([valore, testo]) => {
-    const p = el('button', 'pastiglia', testo);
-    p.type = 'button';
-    p.setAttribute('aria-pressed', String(valore === tipo));
-    p.addEventListener('click', () => filtra(valore));
-    return { p, valore };
-  });
-  filtri.replaceChildren(...pastiglie.map(x => x.p));
-  filtri.hidden = tipi.length < 2;
+  let pastiglie = [];
+  function costruisciCatalogo() {
+    carte = creaCarte();
+    griglia.replaceChildren(...carte.map(c => c.li));
+    const tipi = (S.tipi || []).filter(x => S.borse.some(b => b.tipo === x));
+    if (tipo && !tipi.includes(tipo)) tipo = '';
+    pastiglie = [['', 'Tutte'], ...tipi.map(x => [x, x])].map(([valore, testo]) => {
+      const p = el('button', 'pastiglia', testo);
+      p.type = 'button';
+      p.setAttribute('aria-pressed', String(valore === tipo));
+      p.addEventListener('click', () => filtra(valore));
+      return { p, valore };
+    });
+    filtri.replaceChildren(...pastiglie.map(x => x.p));
+    filtri.hidden = tipi.length < 2;
+    disponi();
+  }
+  costruisciCatalogo();
   function filtra(nuovo) {
     if (nuovo === tipo) return;
     tipo = nuovo;
@@ -172,18 +198,54 @@
   let aperta = null;
   let ultimoFuoco = null;
 
+  /* foto della scheda aperta: la prima puo' essere un file del sito, le altre arrivano dal pannello */
+  let fotoOra = [], indiceFoto = 0;
+  const miniature = $('[data-scheda-miniature]');
+  const mostraFoto = i => {
+    indiceFoto = i;
+    const f = fotoOra[i], img = $('[data-scheda-img]'), b = borsa(aperta) || {};
+    img.removeAttribute('srcset');
+    img.src = VUOTA;
+    img.width = f.larga; img.height = f.alta;
+    const inPiedi = (fotoOra[0].alta || 1) >= (fotoOra[0].larga || 1);
+    img.style.setProperty('--fuoco', i === 0 ? `${(b.fuoco || '50%').split(' ')[0]} ${inPiedi ? '72%' : '50%'}` : '50% 50%');
+    if (f.srcset) { img.sizes = '(max-width: 899px) 100vw, 580px'; img.srcset = f.srcset; }
+    if (f.src) img.src = f.src;
+    $$('button', miniature).forEach((m, k) => m.setAttribute('aria-pressed', String(k === i)));
+  };
+  const disegnaMiniature = () => {
+    miniature.hidden = fotoOra.length < 2;
+    miniature.replaceChildren(...fotoOra.map((f, k) => {
+      const m = el('button');
+      m.type = 'button';
+      m.setAttribute('aria-label', `Foto ${k + 1} di ${fotoOra.length}`);
+      m.setAttribute('aria-pressed', String(k === indiceFoto));
+      if (f.src) { const i = el('img'); i.src = f.src; i.alt = ''; m.append(i); }
+      m.addEventListener('click', () => mostraFoto(k));
+      return m;
+    }));
+  };
+
   const riempi = b => {
     const img = $('[data-scheda-img]');
-    img.removeAttribute('srcset'); img.src = VUOTA;
     img.alt = b.alt || b.nome;
-    img.width = b.larga; img.height = b.alta;
-    const inPiedi = b.alta >= b.larga;                           // foto verticale o orizzontale
-    scheda.classList.toggle('scheda--larga', !inPiedi);
-    img.style.setProperty('--fuoco', `${(b.fuoco || '50%').split(' ')[0]} ${inPiedi ? '72%' : '50%'}`);
-    img.sizes = '(max-width: 899px) 100vw, 580px';
-    img.srcset = srcset(cartella, b.foto, b.misure);
-    img.src = `${cartella}${b.foto}-${piuGrande(b.misure)}.webp`;
+    const locale = { src: b.foto ? `${cartella}${b.foto}-${piuGrande(b.misure)}.webp` : b.mini, srcset: b.foto ? srcset(cartella, b.foto, b.misure) : '', larga: b.larga, alta: b.alta };
+    fotoOra = b.fotoDoc ? b.fotoDoc.map((f, k) => (k === 0 ? locale : { src: null, larga: f.larga, alta: f.alta })) : [locale];
+    scheda.classList.toggle('scheda--larga', b.alta < b.larga);   // foto verticale o orizzontale
+    indiceFoto = 0;
+    disegnaMiniature();
+    mostraFoto(0);
+    if (b.fotoDoc && window.DATI) {                              // foto grandi dal pannello, solo adesso
+      window.DATI.fotoGrandi(b).then(lista => {
+        if (aperta !== b.id) return;
+        lista.forEach((src, k) => { if (src && !(k === 0 && b.foto)) fotoOra[k] = { ...fotoOra[k], src, srcset: '' }; });
+        disegnaMiniature();
+        mostraFoto(indiceFoto);
+      }).catch(() => {});
+    }
     $('[data-scheda-nome]').textContent = b.nome;
+    $('[data-scheda-colore]').hidden = !b.colore;
+    $('[data-scheda-colore]').textContent = b.colore ? `Colore: ${b.colore}` : '';
     $('[data-scheda-dettagli]').replaceChildren(...(b.dettagli || []).map(d => el('li', '', d)));
     $('[data-scheda-prezzo]').textContent = prezzo(b);
     $('[data-scheda-prezzo]').hidden = !!b.venduta;              // una borsa venduta non mostra il prezzo
@@ -192,6 +254,7 @@
     st.hidden = !stato(b);
     st.textContent = stato(b);
     st.classList.toggle('stato--venduta', !!b.venduta);
+    st.classList.toggle('stato--ordine', !!b.suOrdinazione);
     $('[data-scheda-wa]').href = linkWA(messaggioBorsa(b));
     $('[data-apri-foto]').href = `#borsa-${b.id}/foto`;
     foglio.scrollTop = 0;
@@ -213,7 +276,7 @@
       if (scheda.open) scheda.close();
       return;
     }
-    if (aperta !== r.b.id) { riempi(r.b); aperta = r.b.id; }
+    if (aperta !== r.b.id) { aperta = r.b.id; riempi(r.b); }
     if (!scheda.open) {
       ultimoFuoco = document.activeElement;
       document.documentElement.classList.add('bloccato');
@@ -295,7 +358,7 @@
   };
   const apriZoom = b => {
     if (!zoom.hidden) return;
-    zoomImg.src = `${cartella}${b.foto}-${piuGrande(b.misure)}.webp`;
+    zoomImg.src = (fotoOra[indiceFoto] && fotoOra[indiceFoto].src) || VUOTA;
     zoomImg.alt = b.alt || b.nome;
     Object.assign(Z, { k: 1, x: 0, y: 0 });
     disegna();
@@ -360,6 +423,18 @@
   }, { passive: false });
 
   aggiorna();                                                    // link diretto a una borsa
+
+  /* ---------- BORSE DAL PANNELLO (dati.js) ---------- */
+  document.addEventListener('sito:dati', () => {
+    collegaWA();
+    collegaInsta();
+    costruisciCatalogo();
+    osserva(carte.map(c => c.li));
+    if (aperta) { const b = borsa(aperta); aperta = null; if (b) aggiorna(); else indietro(senzaHash()); }
+    else aggiorna();
+    if (window.SCENA && window.SCENA.filo) window.SCENA.filo();
+  });
+  addEventListener('hashchange', () => { if (!scheda.open && leggi()) aggiorna(); });
 
   /* ---------- MENU A TUTTO SCHERMO ---------- */
   const menu = $('[data-menu]'), apri = $('[data-apri-menu]'), telo = $('[data-menu-telo]'), voci = $$('[data-vai]', menu);
@@ -426,6 +501,7 @@
   const quota = id => {                                          // a che altezza della pagina fermarsi
     const sez = document.getElementById(id);
     if (!sez) return null;
+    if (sez.hidden) return id === 'catalogo' ? null : quota('catalogo');   // scena senza borse: si va al catalogo
     if (id === 'scena' && window.SCENA && window.SCENA.primaBorsa && !fermo) return window.SCENA.primaBorsa();
     const r = sez.getBoundingClientRect();
     if (id === 'contatti') {                                     // il grande cartellino al centro dello schermo
@@ -457,18 +533,7 @@
   }
 
   /* ---------- ENTRATE DELICATE ---------- */
-  const entrate = $$('[data-entra]');
-  if (fermo || !('IntersectionObserver' in window)) entrate.forEach(n => n.classList.add('entrato'));
-  else {
-    const io = new IntersectionObserver(voci => {
-      voci.filter(v => v.isIntersecting).forEach((v, i) => {
-        v.target.style.setProperty('--i', Math.min(i, 4));
-        v.target.classList.add('entrato');
-        io.unobserve(v.target);
-      });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-    entrate.forEach(n => io.observe(n));
-  }
+  osserva($$('[data-entra]'));
 
   window.SITO_AIUTI = { $, $$, el, srcset, piuGrande, borsa, fermo };
 })();

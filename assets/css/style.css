@@ -472,7 +472,8 @@ html:not(.js) .gomitolo, html:not(.js) .gomitolo-ombra { display: none; }
 .carta--ampia .cartellino { padding-left: 38px; }
 .carta--ampia .cartellino-nome { font-size: 1.5rem; }
 .stato { display: inline-block; font: 500 .8125rem/1 var(--sans); letter-spacing: .02em; color: var(--lino); background: var(--eucalipto); padding: 8px 12px; border-radius: 2px; }
-.stato--venduta { background: var(--cacao); }
+.stato--venduta { background: var(--cacao); font: italic 400 .9375rem/1 var(--serif); letter-spacing: .04em; padding: 7px 13px 8px; box-shadow: inset 0 0 0 1px rgba(197, 163, 113, .55), inset 0 0 0 4px var(--cacao), inset 0 0 0 5px rgba(197, 163, 113, .35); }
+.stato--ordine { background: var(--ocra); }
 .carta-foto .stato { position: absolute; right: 10px; top: 10px; }
 @media (hover: hover) {
   .carta a:hover .carta-foto img { transform: scale(calc(var(--zoom) * 1.045)); }
@@ -566,6 +567,11 @@ html:not(.js) .gomitolo, html:not(.js) .gomitolo-ombra { display: none; }
 .scheda-testo { padding: 26px var(--m) 0; }
 .scheda-testo .stato { margin-bottom: 14px; }
 .scheda-nome { font-size: clamp(2.3rem, 10vw, 3.4rem); line-height: 1; }
+.scheda-colore { margin-top: 10px; color: var(--cacao-chiaro); }
+.scheda-miniature { position: absolute; z-index: 2; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 8px; }
+.scheda-miniature button { width: 48px; height: 48px; border-radius: 3px; overflow: hidden; background: var(--sabbia); box-shadow: 0 0 0 2px rgba(246, 240, 229, .9), 0 6px 14px -6px rgba(47, 34, 30, .6); opacity: .82; transition: opacity .2s, transform .2s; }
+.scheda-miniature button[aria-pressed="true"] { opacity: 1; transform: translateY(-3px); box-shadow: 0 0 0 2px var(--lino), 0 0 0 4px var(--bordeaux), 0 8px 16px -6px rgba(47, 34, 30, .6); }
+.scheda .scheda-foto .scheda-miniature img { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; }
 .scheda-dettagli { list-style: none; padding: 0; margin: 20px 0 24px; }
 .scheda-dettagli li { position: relative; padding: 5px 0 5px 26px; }
 .scheda-dettagli li::before { content: ""; position: absolute; left: 0; top: 1.08em; width: 14px; height: 2px; border-radius: 2px; background: var(--ocra); }

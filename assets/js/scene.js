@@ -103,10 +103,38 @@
      ======================================================= */
   const scena = $('[data-scena]'), palco = $('[data-palco]'), contenitore = $('[data-posti]'), guida = $('[data-guida]');
   const cartellaScena = 'assets/img/scena/';
-  const N = S.scena.length;
-  scena.style.setProperty('--n', N);
+  let N = 0, posti = [];
 
-  const posti = S.scena.map((s, i) => {
+  /* sagoma scura per lo spessore della borsa che gira: dai file del sito, o fatta qui dal ritaglio del pannello */
+  const sagome = new Map();
+  const sagomaDa = src => {
+    if (!sagome.has(src)) sagome.set(src, new Promise(ok => {
+      const im = new Image();
+      im.onload = () => {
+        const w = 260, h = Math.max(1, Math.round(im.naturalHeight * w / im.naturalWidth));
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const x = c.getContext('2d');
+        x.drawImage(im, 0, 0, w, h);
+        const d = x.getImageData(0, 0, w, h), p = d.data;
+        let r = 0, g = 0, bl = 0, a = 0;
+        for (let i = 0; i < p.length; i += 4) { const k = p[i + 3]; r += p[i] * k; g += p[i + 1] * k; bl += p[i + 2] * k; a += k; }
+        a = a || 1;
+        for (let i = 0; i < p.length; i += 4) { p[i] = p[i] * .44 + r / a * .12; p[i + 1] = p[i + 1] * .44 + g / a * .12; p[i + 2] = p[i + 2] * .44 + bl / a * .12; }
+        x.putImageData(d, 0, 0);
+        c.toBlob(b => ok(b ? URL.createObjectURL(b) : src));
+      };
+      im.onerror = () => ok(src);
+      im.src = src;
+    }));
+    return sagome.get(src);
+  };
+  const metti = (img, s) => {
+    if (s.src) sagomaDa(s.src).then(u => { img.src = u; });
+    else img.src = `${cartellaScena}${s.ritaglio}-sagoma.webp`;
+  };
+
+  const costruisciPosti = () => S.scena.map((s, i) => {
     const b = borsa(s.borsa);
     const r = s.larga / s.alta;
     const art = el('article', 'posto');
@@ -117,7 +145,7 @@
     const strati = grande() ? 7 : 4;                           // lo spessore della borsa mentre gira
     for (let k = strati; k > 0; k--) {
       const sg = el('img', 'sagoma');
-      sg.src = `${cartellaScena}${s.ritaglio}-sagoma.webp`;
+      metti(sg, s);
       sg.alt = ''; sg.decoding = 'async';
       sg.width = s.larga; sg.height = s.alta;
       sg.style.setProperty('--z', -k * 3 + 'px');
@@ -126,12 +154,16 @@
     const fronte = el('img', 'fronte');
     fronte.width = s.larga; fronte.height = s.alta;
     fronte.decoding = 'async';
-    fronte.sizes = '(max-width: 899px) 76vw, 600px';
-    fronte.srcset = srcset(cartellaScena, s.ritaglio, s.misure);
-    fronte.src = `${cartellaScena}${s.ritaglio}-${piuGrande(s.misure)}.webp`;
+    if (s.src) fronte.src = s.src;                            // ritaglio dal pannello
+    else {
+      fronte.sizes = '(max-width: 899px) 76vw, 600px';
+      fronte.srcset = srcset(cartellaScena, s.ritaglio, s.misure);
+      fronte.src = `${cartellaScena}${s.ritaglio}-${piuGrande(s.misure)}.webp`;
+    }
     fronte.alt = b ? b.alt : '';
+    if (s.cornice) art.classList.add('posto--cornice');
     const buio = el('img', 'buio');
-    buio.src = `${cartellaScena}${s.ritaglio}-sagoma.webp`;
+    metti(buio, s);
     buio.alt = ''; buio.decoding = 'async';
     buio.width = s.larga; buio.height = s.alta;
     gira.append(fronte, buio);
@@ -157,6 +189,17 @@
     contenitore.append(art);
     return { art, corpo, ombra, gira, buio, note, didascalie, nome, vis: null };
   });
+  const firma = () => JSON.stringify(S.scena.map(s => [s.borsa, s.ritaglio, (s.src || '').length, s.didascalie, (borsa(s.borsa) || {}).nome]));
+  let firmaOra = '';
+  const preparaPosti = () => {
+    firmaOra = firma();
+    contenitore.replaceChildren();
+    posti = costruisciPosti();
+    N = posti.length;
+    scena.style.setProperty('--n', Math.max(1, N));
+    scena.hidden = N === 0;                                    // nessuna borsa in scena: la sezione sparisce
+  };
+  preparaPosti();
 
   /* Linee cucite: dal dettaglio alla scritta, misurate sullo schermo vero */
   const misuraNote = () => {
@@ -255,6 +298,7 @@
      ======================================================= */
   let larghezzaPalco = 0;
   const disegnaScena = T => {
+    if (!N) return;
     posti.forEach((p, i) => {
       const u = T - i;
       const vis = u > -.17 && u < 1.15;
@@ -625,6 +669,7 @@
     };
     ferma();
     window.SCENA = { filo: ferma };
+    document.addEventListener('sito:dati', () => { if (firma() !== firmaOra) { preparaPosti(); ferma(); } });
     if (document.fonts) document.fonts.ready.then(ferma);
     addEventListener('load', ferma);
     let w0 = innerWidth;
@@ -667,18 +712,18 @@
 
   misura();
 
-  const tS = -.22, tE = N - .45;
+  const tS = -.22, tE = () => N - .45;
   const stScena = ScrollTrigger.create({
     trigger: scena, start: 'top 55%', end: 'bottom bottom',
-    onUpdate: s => segScena.punta(mix(tS, tE, s.progress)),
-    onRefresh: s => segScena.punta(mix(tS, tE, s.progress))
+    onUpdate: s => segScena.punta(mix(tS, tE(), s.progress)),
+    onRefresh: s => segScena.punta(mix(tS, tE(), s.progress))
   });
   ScrollTrigger.create({
     trigger: corsa, start: 'top 70%', end: 'bottom bottom',
     onUpdate: s => segNascita.punta(s.progress),
     onRefresh: s => segNascita.punta(s.progress)
   });
-  segScena.punta(mix(tS, tE, stScena.progress));
+  segScena.punta(mix(tS, tE(), stScena.progress));
 
   gsap.ticker.add((t, ms) => {
     const dt = Math.min(.05, ms / 1000);
@@ -691,7 +736,7 @@
 
   /* dove porta il pulsante "Scopri le borse": la prima borsa ferma al centro */
   window.SCENA = {
-    primaBorsa: () => stScena.start + (stScena.end - stScena.start) * ((.46 - tS) / (tE - tS)),
+    primaBorsa: () => stScena.start + (stScena.end - stScena.start) * ((.46 - tS) / (tE() - tS)),
     filo: () => { costruisciFili(); segFilo.rifai(); segNascita.rifai(); }      // dopo un filtro del catalogo
   };
 
@@ -701,6 +746,11 @@
     segFilo.rifai(); segScena.rifai(); segNascita.rifai();
   };
   if (document.fonts) document.fonts.ready.then(rifai);
+  document.addEventListener('sito:dati', () => {                 // borse in scena dal pannello
+    if (firma() === firmaOra) return;                            // uguali a prima: niente da rifare
+    preparaPosti();
+    rifai();
+  });
   addEventListener('load', () => {
     rifai();
     /* le borse si preparano prima, cosi' non scattano quando entrano */
