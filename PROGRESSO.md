@@ -16,20 +16,13 @@ Sito: bozza per la cliente delle borse all'uncinetto. Si pubblica solo quando è
 Bozza online: https://carestiadavide2004-cmd.github.io/bozza-di-sano-borse/
 
 ## Seconda richiesta (modifiche alla bozza)
-Salvata solo in locale: si fa push quando è tutto finito.
 - [x] 1. Footer: nome, anno, privacy
 - [x] 2. Menu a tre lineette a tutto schermo
 - [x] 3. Catalogo con filtri, ancora `#catalogo`, pulsante "Vai al catalogo"
-- [x] 4. Numero WhatsApp della cliente in config.js (resta da provare ogni pulsante)
-- [ ] 5. Sezione "Dal gomitolo alla borsa" (id `fatte-a-mano`) al posto di "Punto dopo punto"
-- [ ] 6. Commit che toglie codice e immagini di "Punto dopo punto"
-- [ ] 7. `?v=`, controlli a 390, 768 e 1440, push, verifica online
-
-Idee già decise per il punto 5:
-- Borsa: clutch bordeaux. Il ritaglio `bordeaux-filo-dorato-644.webp` ha un solo contorno chiuso.
-- Il contorno parte in basso a sinistra, gira in senso orario e si rivela con un clip-path a spicchio dal centro.
-- Il gomitolo poggia sul tavolo, rotola e finisce piccolo a destra della borsa. Il filo della pagina arriva al contorno ed esce dal gomitolo verso il catalogo.
-- Il riempimento riusa `gobbe` e `sagomaLavoro` di scene.js, con righe inclinate come nella foto.
+- [x] 4. Numero WhatsApp della cliente in config.js, provato su tutti i pulsanti
+- [x] 5. Sezione "Dal gomitolo alla borsa" (ancora `#fatte-a-mano`)
+- [x] 6. Commit che toglie codice e immagine di "Punto dopo punto"
+- [x] 7. `?v=`, controlli a 390, 768 e 1440, pubblicazione
 
 ## Cosa manca (da chiedere alla cliente)
 - Prezzi (ora "Prezzo su richiesta")

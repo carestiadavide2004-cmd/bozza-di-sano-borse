@@ -50,3 +50,17 @@ il ricciolo del filo (ora si incrocia come un filo vero), la foto dell'apertura 
 - `404.html` usa la cartella `/bozza-di-sano-borse/`: se il sito cambia indirizzo va aggiornata la riga `<base>`.
 - Scheda: ogni borsa si vede intera su telefono, tablet e computer. Le foto orizzontali hanno una scheda più larga.
 - "Ingrandisci" sta in alto a sinistra, così non copre la borsa.
+
+## Seconda richiesta
+- Footer: solo nome, anno e link alla privacy (richiesta). I dati del titolare restano solo in `privacy.html`, con i segnaposto.
+- WhatsApp: il numero in `config.js` è quello della cliente. Tutti i pulsanti lo leggono da lì.
+- Menu: su computer le tre lineette sostituiscono i link in alto, così non ci sono doppioni. Il menu è un telo bordeaux che scende, con un filo e un nodo per ogni voce.
+- Dal menu la pagina scorre fino alla sezione. I pulsanti "Vai al catalogo" e "Catalogo" usano invece la dissolvenza veloce, per non far passare tutte le sezioni.
+- Catalogo: foto quadrate, perché così ogni borsa si vede intera, anche quelle fotografate in orizzontale.
+- Le righe del catalogo sono sempre piene: se avanza qualche borsa, la prima riga ne ha meno e più grandi (sul telefono 1 + 2 + 2…, su computer 3 + 4 + 4). Vale per ogni filtro.
+- I filtri nascono dalla lista `tipi` in `config.js`. Le frecce della scheda seguono il filtro scelto.
+- Dal gomitolo alla borsa: il contorno è quello vero della clutch bordeaux, ricavato dal ritaglio con `_strumenti/sagoma.py`.
+- Il contorno si scopre con uno spicchio che gira attorno al centro: pochi punti da calcolare, quindi leggero sul telefono.
+- Il gomitolo è disegnato da `_strumenti/gomitolo.mjs` in tre misure. Mentre rimpicciolisce si passa da una all'altra, così le spire restano spesse come il filo. La luce resta ferma mentre il gomitolo gira.
+- Nella scena la clutch bordeaux passa al terzo posto, così non si vede due volte di fila prima di essere costruita.
+
