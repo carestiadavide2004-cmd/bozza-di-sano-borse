@@ -49,3 +49,5 @@ il ricciolo del filo (ora si incrocia come un filo vero), la foto dell'apertura 
 ## Altre scelte
 - Borsa venduta: il prezzo sparisce e il pulsante diventa "Chiedi informazioni". Il messaggio WhatsApp resta lo stesso.
 - `404.html` usa la cartella `/bozza-di-sano-borse/`: se il sito cambia indirizzo va aggiornata la riga `<base>`.
+- Scheda: ogni borsa si vede intera su telefono, tablet e computer. Le foto orizzontali hanno una scheda più larga.
+- "Ingrandisci" sta in alto a sinistra, così non copre la borsa.

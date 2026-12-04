@@ -9,6 +9,6 @@ Sito: bozza per la cliente delle borse all'uncinetto. Si pubblica solo quando è
 - [x] 4. Effetti allo scorrimento
 - [x] 5. Catalogo, scheda della borsa, WhatsApp
 - [x] 6. Privacy, footer, pagina 404, immagine di anteprima
-- [ ] 7. Controlli a 390, 768 e 1440 px
-- [ ] 8. I 5 punti più deboli trovati e sistemati
+- [x] 7. Controlli a 390, 768 e 1440 px
+- [x] 8. I 5 punti più deboli trovati e sistemati
 - [ ] 9. Pubblicazione e verifica online

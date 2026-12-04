@@ -119,6 +119,7 @@
       const sg = el('img', 'sagoma');
       sg.src = `${cartellaScena}${s.ritaglio}-sagoma.webp`;
       sg.alt = ''; sg.decoding = 'async';
+      sg.width = s.larga; sg.height = s.alta;
       sg.style.setProperty('--z', -k * 3 + 'px');
       gira.append(sg);
     }
@@ -132,6 +133,7 @@
     const buio = el('img', 'buio');
     buio.src = `${cartellaScena}${s.ritaglio}-sagoma.webp`;
     buio.alt = ''; buio.decoding = 'async';
+    buio.width = s.larga; buio.height = s.alta;
     gira.append(fronte, buio);
 
     const note = el('div', 'note');

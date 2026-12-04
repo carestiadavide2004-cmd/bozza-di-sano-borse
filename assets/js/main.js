@@ -69,6 +69,7 @@
   const cartella = 'assets/img/borse/';
   const srcset = (base, nome, misure) => misure.map(w => `${base}${nome}-${w}.webp ${w}w`).join(', ');
   const piuGrande = misure => misure[misure.length - 1];
+  const VUOTA = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';   // un puntino trasparente, al posto di una foto non ancora scelta
   const prezzo = b => (b.prezzo && String(b.prezzo).trim()) || 'Prezzo su richiesta';
   const stato = b => (b.venduta ? 'Venduta' : b.pezzoUnico ? 'Pezzo unico' : '');
 
@@ -86,6 +87,7 @@
     griglia.replaceChildren(...S.borse.map((b, i) => {
       const li = el('li', 'carta' + (b.formato ? ` carta--${b.formato}` : '') + (b.venduta ? ' carta--venduta' : ''));
       li.dataset.entra = '';
+      li.id = `borsa-${b.id}`;                                   // il link diretto a una borsa porta anche al suo posto nel catalogo
       const a = el('a');
       a.href = `#borsa-${b.id}`;
       a.dataset.borsa = b.id;
@@ -123,10 +125,12 @@
 
   const riempi = b => {
     const img = $('[data-scheda-img]');
-    img.removeAttribute('src'); img.removeAttribute('srcset');
+    img.removeAttribute('srcset'); img.src = VUOTA;
     img.alt = b.alt || b.nome;
     img.width = b.larga; img.height = b.alta;
-    img.style.setProperty('--fuoco', b.fuoco || '50% 60%');
+    const inPiedi = b.alta >= b.larga;                           // foto verticale o orizzontale
+    scheda.classList.toggle('scheda--larga', !inPiedi);
+    img.style.setProperty('--fuoco', `${(b.fuoco || '50%').split(' ')[0]} ${inPiedi ? '72%' : '50%'}`);
     img.sizes = '(max-width: 899px) 100vw, 580px';
     img.srcset = srcset(cartella, b.foto, b.misure);
     img.src = `${cartella}${b.foto}-${piuGrande(b.misure)}.webp`;
@@ -252,7 +256,7 @@
     if (zoom.hidden) return;
     zoom.hidden = true;
     dita.clear();
-    zoomImg.removeAttribute('src');
+    zoomImg.src = VUOTA;
     $('[data-apri-foto]').focus({ preventScroll: true });
   }
   $('[data-zoom-chiudi]').addEventListener('click', () => {

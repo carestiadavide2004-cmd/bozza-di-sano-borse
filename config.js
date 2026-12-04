@@ -171,7 +171,7 @@ window.SITO = {
       borsa: "clutch-nera-paillettes",
       ritaglio: "nera-paillettes", misure: [360, 560, 606], larga: 606, alta: 546,
       didascalie: [
-        { testo: "Manico|rivestito", punto: [44, 7],  telefono: [0, -14],  computer: [-12, 27],  lato: "sx" },
+        { testo: "Manico|rivestito", punto: [44, 7],  telefono: [0, -14],  computer: [-12, 33],  lato: "sx" },
         { testo: "Paillettes|lucide", punto: [64, 69], telefono: [104, 114], computer: [114, 58], lato: "dx" }
       ]
     },
@@ -179,7 +179,7 @@ window.SITO = {
       borsa: "shopper-marrone-cuore",
       ritaglio: "shopper-marrone-cuore", misure: [360, 560, 790], larga: 790, alta: 763,
       didascalie: [
-        { testo: "Manici|ad arco",     punto: [40, 9],  telefono: [0, -1],   computer: [-11, 27],  lato: "sx" },
+        { testo: "Manici|ad arco",     punto: [40, 9],  telefono: [0, -1],   computer: [-11, 32],  lato: "sx" },
         { testo: "Cuore|con perlina",  punto: [82, 47], telefono: [104, -1], computer: [114, 50], lato: "dx" }
       ]
     },
