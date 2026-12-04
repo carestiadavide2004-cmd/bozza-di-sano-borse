@@ -31,17 +31,19 @@
     <symbol id="i-sx" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-dx" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-zoom" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-nodo" viewBox="-10 -10 20 20"><path d="M-8.4 1C-9.4-4.6-3.6-8.2 1-7 6.6-5.6 9.6-1.6 8.2 3 6.8 7.4 1 8 -3.2 6.6-6 5.7-8 4-8.4 1Z" fill="#C08C3E"/><path d="M-6.4-1.6C-2-4.4 3.4-3.4 7 .4M-6.6 2.6C-2.4.2 2.8 1.6 5.2 5M-2.6-6C1-5.8 4.6-4.6 6.8-2.2" fill="none" stroke="#F0D7A4" stroke-width="1.1" stroke-linecap="round"/></symbol>
   </svg>
-  <a class="salta" href="#borse">Vai alle borse</a>
+  <a class="salta" href="#catalogo">Vai al catalogo</a>
 
   <header class="testata" data-testata>
     <a class="marchio" href="#inizio" data-nome>Di Sano Borse</a>
-    <nav class="menu" aria-label="Menu principale">
-      <a href="#borse" data-vai="borse">Le borse</a>
-      <a href="#punto" data-vai="punto">Punto dopo punto</a>
-      <a href="#chiusura" data-wa="generale">Scrivici</a>
-    </nav>
   </header>
+
+  <!-- Pulsante del menu: sempre visibile, figlio diretto del body -->
+  <button class="tre-fili" type="button" data-apri-menu aria-label="Apri il menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu">
+    <span class="tre-fili-nome" aria-hidden="true">Menu</span>
+    <span class="tre-fili-righe" aria-hidden="true"><i></i><i></i><i></i></span>
+  </button>
 
   <main id="contenuto">
 
@@ -62,7 +64,10 @@
         <h1 data-nome-grande><span class="riga">Di Sano</span> <span class="riga riga--corsiva">Borse</span></h1>
         <p class="sottotitolo" data-sottotitolo>Borse fatte a mano all'uncinetto</p>
       </div>
-      <p class="apertura-azione"><a class="btn" href="#scena" data-vai="scena">Scopri le borse</a></p>
+      <p class="apertura-azione">
+        <a class="btn" href="#scena" data-vai="scena">Scopri le borse</a>
+        <a class="btn btn--chiaro" href="#catalogo" data-vai="catalogo">Vai al catalogo</a>
+      </p>
     </section>
 
     <!-- 2. LE BORSE ENTRANO IN SCENA -->
@@ -76,7 +81,7 @@
     </section>
 
     <!-- 3. PUNTO DOPO PUNTO -->
-    <section class="punto" id="punto" data-punto aria-labelledby="titolo-punto">
+    <section class="punto" id="fatte-a-mano" data-punto aria-labelledby="titolo-punto">
       <div class="punto-corsa">
         <div class="punto-palco" data-punto-palco>
           <div class="filo-posto" data-filo="punto-entra" aria-hidden="true"></div>
@@ -110,7 +115,7 @@
     </section>
 
     <!-- 4. LE BORSE (CATALOGO) -->
-    <section class="catalogo" id="borse" aria-labelledby="titolo-catalogo">
+    <section class="catalogo" id="catalogo" aria-labelledby="titolo-catalogo">
       <div class="filo-posto" data-filo="catalogo" aria-hidden="true"></div>
       <div class="catalogo-testa">
         <h2 class="titolo" id="titolo-catalogo" data-entra>Le borse</h2>
@@ -121,13 +126,13 @@
     </section>
 
     <!-- 5. CHIUSURA -->
-    <section class="chiusura" id="chiusura" aria-labelledby="titolo-chiusura">
+    <section class="chiusura" id="contatti" aria-labelledby="titolo-chiusura">
       <div class="filo-posto" data-filo="chiusura" aria-hidden="true"></div>
       <div class="grande-cartellino" data-grande-cartellino>
         <span class="occhiello" aria-hidden="true"></span>
         <h2 class="titolo-chiusura" id="titolo-chiusura"><span>Ogni borsa è unica.</span> <em>Scegli la tua.</em></h2>
         <p class="chiusura-azioni">
-          <a class="btn" href="#chiusura" data-wa="generale">
+          <a class="btn" href="#contatti" data-wa="generale">
             <svg class="icona" width="22" height="22" aria-hidden="true"><use href="#i-wa"/></svg>
             Scrivici su WhatsApp</a>
           <a class="link-instagram" data-instagram hidden target="_blank" rel="noopener">Seguici su Instagram</a>
@@ -142,6 +147,33 @@
     <p class="piede-anno">© <span data-anno>2026</span></p>
     <p class="piede-link"><a href="privacy.html">Privacy</a></p>
   </footer>
+
+  <!-- Menu a tutto schermo -->
+  <dialog class="menu-pieno" id="menu" data-menu aria-label="Menu">
+    <div class="menu-telo" data-menu-telo>
+      <button class="tre-fili tre-fili--chiudi" type="button" data-chiudi-menu aria-label="Chiudi il menu">
+        <span class="tre-fili-nome" aria-hidden="true">Chiudi</span>
+        <span class="tre-fili-righe" aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
+      <p class="menu-nome" data-nome>Di Sano Borse</p>
+      <svg class="menu-filo" viewBox="0 0 12 800" preserveAspectRatio="none" aria-hidden="true">
+        <g fill="none" stroke-linecap="round">
+          <path stroke="#1E080C" stroke-opacity=".4" stroke-width="3.2" vector-effect="non-scaling-stroke" transform="translate(1.4 2)" d="M6 0C5 60 7 120 6 190S5 300 6.4 380 5 520 6 600 7 720 6 800"/>
+          <path stroke="#C08C3E" stroke-width="2.6" vector-effect="non-scaling-stroke" d="M6 0C5 60 7 120 6 190S5 300 6.4 380 5 520 6 600 7 720 6 800"/>
+          <path stroke="#F0D7A4" stroke-opacity=".85" stroke-width="1" stroke-dasharray="3.2 4.6" vector-effect="non-scaling-stroke" d="M6 0C5 60 7 120 6 190S5 300 6.4 380 5 520 6 600 7 720 6 800"/>
+        </g>
+      </svg>
+      <nav class="menu-voci" aria-label="Sezioni del sito">
+        <ul>
+          <li><svg class="menu-nodo" width="22" height="22" aria-hidden="true"><use href="#i-nodo"/></svg><a href="#scena" data-vai="scena">Borse in scena</a></li>
+          <li><svg class="menu-nodo" width="22" height="22" aria-hidden="true"><use href="#i-nodo"/></svg><a href="#fatte-a-mano" data-vai="fatte-a-mano">Fatte a mano</a></li>
+          <li><svg class="menu-nodo" width="22" height="22" aria-hidden="true"><use href="#i-nodo"/></svg><a href="#catalogo" data-vai="catalogo">Catalogo</a></li>
+          <li><svg class="menu-nodo" width="22" height="22" aria-hidden="true"><use href="#i-nodo"/></svg><a href="#contatti" data-vai="contatti">Contatti</a></li>
+        </ul>
+      </nav>
+      <span class="menu-orlo" aria-hidden="true"></span>
+    </div>
+  </dialog>
 
   <!-- Scheda della borsa -->
   <dialog class="scheda" data-scheda aria-labelledby="scheda-nome">
@@ -192,8 +224,8 @@
 
   <!-- Barra fissa in basso, solo telefono: figlia diretta del body -->
   <nav class="barra" aria-label="Azioni rapide">
-    <a class="barra-borse" href="#borse" data-vai="borse">Le borse</a>
-    <a class="barra-wa" href="#chiusura" data-wa="generale">
+    <a class="barra-borse" href="#catalogo" data-vai="catalogo">Catalogo</a>
+    <a class="barra-wa" href="#contatti" data-wa="generale">
       <svg class="icona" width="20" height="20" aria-hidden="true"><use href="#i-wa"/></svg>
       WhatsApp</a>
   </nav>

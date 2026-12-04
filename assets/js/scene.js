@@ -430,7 +430,7 @@
     fili['punto-esce'] = { fette: stendi($('[data-filo="punto-esce"]'), curva(pE), W, Pp.height, 'bordeaux'), da: ty - 8, alta: Pp.height };
 
     /* 3. Catalogo: passa dietro le borse e finisce al centro */
-    const cat = $('#borse'), C = assoluto(cat);
+    const cat = $('#catalogo'), C = assoluto(cat);
     const pC = [P(xFine, 0)];
     if (!pc) {
       const par = assoluto($('.punto-parole'));
@@ -468,7 +468,7 @@
     fili.catalogo = { fette: stendi(postoC, curva(pC2), W, C.h + inizioC, 'bordeaux'), alto: C.y - inizioC, alta: C.h + inizioC };
 
     /* 4. Chiusura: il filo lega il cartellino con un fiocco */
-    const ch = $('#chiusura'), H = assoluto(ch), oc = assoluto($('.grande-cartellino > .occhiello'));
+    const ch = $('#contatti'), H = assoluto(ch), oc = assoluto($('.grande-cartellino > .occhiello'));
     const ox = oc.x - H.x + oc.w / 2, oy = oc.y - H.y + oc.h / 2;
     const u = pc ? 1.35 : 1, k = oy - 58 * u;                    // k = altezza del nodo
     const d = curva([P(W * .5, 0), P(W * .5 + 1, 14), P(ox - 10, k * .34), P(ox + 12, k * .66), P(ox, k)]) +

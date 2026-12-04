@@ -306,8 +306,60 @@
 
   aggiorna();                                                    // link diretto a una borsa
 
+  /* ---------- MENU A TUTTO SCHERMO ---------- */
+  const menu = $('[data-menu]'), apri = $('[data-apri-menu]'), telo = $('[data-menu-telo]'), voci = $$('[data-vai]', menu);
+  let dopoMenu = null;                                           // sezione scelta nel menu
+
+  const segnaQui = () => {                                       // quale voce corrisponde a dove siamo
+    const meta = innerHeight / 2;
+    voci.forEach(a => {
+      const r = document.getElementById(a.dataset.vai).getBoundingClientRect();
+      if (r.top <= meta && r.bottom > meta) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+  };
+  const apriMenu = () => {
+    if (menu.open) return;
+    segnaQui();
+    dopoMenu = null;
+    menu.classList.remove('chiude');
+    apri.setAttribute('aria-expanded', 'true');
+    document.documentElement.classList.add('bloccato');          // la pagina sotto sta ferma
+    menu.showModal();
+    telo.scrollTop = 0;
+    $('[data-chiudi-menu]').focus({ preventScroll: true });
+  };
+  const chiudiMenu = () => {
+    if (!menu.open || menu.classList.contains('chiude')) return;
+    apri.setAttribute('aria-expanded', 'false');
+    document.documentElement.classList.remove('bloccato');
+    if (fermo) { menu.close(); return; }
+    menu.classList.add('chiude');
+    setTimeout(() => menu.close(), 340);                         // il tempo di far risalire il telo
+  };
+  apri.addEventListener('click', apriMenu);
+  $('[data-chiudi-menu]').addEventListener('click', chiudiMenu);
+  menu.addEventListener('cancel', e => { e.preventDefault(); chiudiMenu(); });   // tasto Esc
+  menu.addEventListener('close', () => {
+    menu.classList.remove('chiude');
+    apri.setAttribute('aria-expanded', 'false');
+    document.documentElement.classList.remove('bloccato');
+    const titolo = dopoMenu && $('h2', document.getElementById(dopoMenu));
+    if (titolo) titolo.tabIndex = -1;
+    (titolo || apri).focus({ preventScroll: true });
+  });
+  menu.addEventListener('keydown', e => {                        // con Tab si resta dentro il menu
+    if (e.key !== 'Tab') return;
+    const f = $$('a[href], button', menu), primo = f[0], ultimo = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === primo) { e.preventDefault(); ultimo.focus(); }
+    else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primo.focus(); }
+  });
+  menu.addEventListener('touchmove', e => {                      // il dito non trascina la pagina sotto
+    if (telo.scrollHeight <= telo.clientHeight + 1) e.preventDefault();
+  }, { passive: false });
+
   /* ---------- SALTI NELLA PAGINA ---------- */
   const velo = $('[data-velo]');
+  const scorri = y => scrollTo({ top: y, behavior: fermo ? 'instant' : 'smooth' });
   const salta = y => {
     if (fermo) { scrollTo(0, y); return; }
     velo.classList.add('su');
@@ -316,19 +368,27 @@
       setTimeout(() => velo.classList.remove('su'), 140);
     }, 290);
   };
+  const quota = id => {                                          // a che altezza della pagina fermarsi
+    const sez = document.getElementById(id);
+    if (!sez) return null;
+    if (id === 'scena' && window.SCENA && window.SCENA.primaBorsa && !fermo) return window.SCENA.primaBorsa();
+    const r = sez.getBoundingClientRect();
+    if (id === 'contatti') {                                     // il grande cartellino al centro dello schermo
+      const c = $('[data-grande-cartellino]').getBoundingClientRect();
+      const barra = $('.barra').offsetHeight || 0;
+      return Math.max(r.top, c.top - Math.max(0, (innerHeight - barra - c.height) / 2)) + scrollY;
+    }
+    return r.top + scrollY;
+  };
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-vai]');
-    if (!a) return;
-    const id = a.dataset.vai;
-    const sez = document.getElementById(id);
-    if (!sez) return;
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const id = a.dataset.vai, y = quota(id);
+    if (y === null) return;
     e.preventDefault();
-    const alto = sez.getBoundingClientRect().top + scrollY;
-    if (id === 'scena' && window.SCENA && window.SCENA.primaBorsa && !fermo) {
-      scrollTo({ top: window.SCENA.primaBorsa(), behavior: 'smooth' });
-    } else {
-      salta(alto);
-    }
+    if (menu.contains(a)) { dopoMenu = id; chiudiMenu(); scorri(y); }   // dal menu la pagina scorre
+    else if (id === 'scena') scorri(y);
+    else salta(y);
   });
 
   /* ---------- TESTATA (computer) ---------- */
