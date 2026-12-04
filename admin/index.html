@@ -12,7 +12,7 @@
   </script>
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/figtree-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="admin.css?v=202612041529">
+  <link rel="stylesheet" href="admin.css?v=202612041603">
 </head>
 <body>
   <p class="emulatore" data-emulatore hidden>Prova sul computer: emulatore, nessun dato vero</p>
@@ -194,6 +194,15 @@
             <label><input type="radio" name="stato" value="pezzo-unico"><span>Pezzo unico</span></label>
             <label><input type="radio" name="stato" value="venduta"><span>Venduta</span></label>
             <label><input type="radio" name="stato" value="su-ordinazione"><span>Su ordinazione</span></label>
+            <label class="pastiglia-larga"><input type="radio" name="stato" value="altro"><span>Altro (scrivi tu)</span></label>
+          </div>
+          <label class="campo" data-stato-altro hidden>
+            <span>Il tuo stato <small>massimo 30 caratteri</small></span>
+            <input type="text" name="statoTesto" maxlength="30" autocomplete="off" placeholder="Esempio: Ultimo pezzo">
+          </label>
+          <div class="suggerimenti" data-stati-usati hidden>
+            <p class="tenue piccolo">Già usati: tocca per sceglierlo</p>
+            <div data-stati-usati-elenco></div>
           </div>
         </fieldset>
 
@@ -275,6 +284,6 @@
 
   <p class="avviso" data-avviso role="status" aria-live="polite"></p>
 
-  <script type="module" src="admin.js?v=202612041529"></script>
+  <script type="module" src="admin.js?v=202612041603"></script>
 </body>
 </html>

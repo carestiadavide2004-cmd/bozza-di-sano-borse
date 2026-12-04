@@ -96,3 +96,9 @@ il ricciolo del filo (ora si incrocia come un filo vero), la foto dell'apertura 
 - Scheda della borsa: con più foto compaiono piccole miniature sopra la foto. Le foto grandi si scaricano solo all'apertura della scheda, tutte in una richiesta.
 - Nessuna borsa in scena: la sezione sparisce e "Scopri le borse" porta al catalogo.
 - "Venduta": etichetta scura con un doppio filo dorato, in corsivo. "Su ordinazione": etichetta ocra.
+
+## Stato personalizzato (4/12/2026)
+- Quinto stato `"altro"` con il campo `statoTesto` (1–30 caratteri). Sul sito usa lo stesso stile di «Pezzo unico» (etichetta verde): catalogo, scheda e anche scena (sopra il nome).
+- Suggerimenti: le scritte già usate nelle altre borse, prese dai dati che il pannello ha già (nessuna raccolta in più).
+- **Limite delle 1000 espressioni di Firestore**: le prove hanno mostrato che una borsa importata con 2 didascalie superava il limite a ogni modifica (già con le regole di prima: sul database vero la cliente avrebbe avuto «Permesso negato»). Soluzione senza togliere controlli: campi a gruppi, alla nascita si controlla tutto, nelle modifiche solo i gruppi cambiati; `importa.js` salva le didascalie a parte. Non ho cambiato il formato dei dati, perché le 11 borse sono già nel database vero.
+- Nell'emulatore, una modifica rifiutata risulta sempre «limite raggiunto» (anche con le regole di prima): il risultato è lo stesso, rifiutata. I controlli sui valori sbagliati sono provati anche alla creazione, dove l'emulatore dà il rifiuto normale.

@@ -76,8 +76,16 @@ export async function importa({ db, rif, writeBatch, serverTimestamp, confermato
       wb.set(rif('ritagli', b.id), { dati: r.dati, larga: r.larga, alta: r.alta, modificata: serverTimestamp() });
       Object.assign(doc, { ritaglio: 'scontornato', ritaglioSito: s.ritaglio });
     }
-    wb.set(rif('borse', b.id), doc);
+    /* le didascalie con le posizioni a parte: un salvataggio solo sarebbe troppo vicino
+       al limite di 1000 controlli delle regole di Firestore */
+    const didascalie = doc.didascalie;
+    wb.set(rif('borse', b.id), { ...doc, didascalie: [] });
     await confermato(wb.commit(), 40000);
+    if (didascalie.length) {
+      const wd = writeBatch(db);
+      wd.update(rif('borse', b.id), { didascalie });
+      await confermato(wd.commit());
+    }
   }
   return S.borse.length;
 }

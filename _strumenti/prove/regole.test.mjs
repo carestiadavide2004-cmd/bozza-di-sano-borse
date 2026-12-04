@@ -5,7 +5,7 @@
 import { test, before, after, beforeEach } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where, writeBatch } from 'firebase/firestore';
+import { doc, getDoc, setDoc, updateDoc, deleteDoc, deleteField, collection, getDocs, query, where, writeBatch } from 'firebase/firestore';
 
 const CLIENTE = 'ZvKBLhFAacduUbdJpwlMJ5piBdg2';
 const DAVIDE = 'ZishnnWpR0gzSOD8LVZXB2V58XO2';
@@ -100,11 +100,71 @@ test('le proprietarie scrivono dati giusti', async () => {
   }
 });
 
+test('stato personalizzato', async () => {
+  const db = cliente();
+  await assertSucceeds(setDoc(doc(db, 'borse/natale'), borsa({ stato: 'altro', statoTesto: 'Edizione Natale' })));
+  await assertSucceeds(setDoc(doc(db, 'borse/natale'), borsa({ stato: 'altro', statoTesto: 'x'.repeat(30) })));
+  await assertFails(setDoc(doc(db, 'borse/natale'), borsa({ stato: 'altro', statoTesto: 'x'.repeat(31) })));   // troppo lungo
+  await assertFails(setDoc(doc(db, 'borse/natale'), borsa({ stato: 'altro' })));                              // manca il testo
+  await assertFails(setDoc(doc(db, 'borse/natale'), borsa({ stato: 'altro', statoTesto: '   ' })));         // solo spazi
+  await assertFails(setDoc(doc(db, 'borse/natale'), borsa({ stato: 'altro', statoTesto: 30 })));            // non è testo
+  await assertFails(setDoc(doc(anonimo(), 'borse/natale'), borsa({ stato: 'altro', statoTesto: 'Ultimo pezzo' })));
+  await assertFails(setDoc(doc(estraneo(), 'borse/natale'), borsa({ stato: 'altro', statoTesto: 'Ultimo pezzo' })));
+});
+
 test('borsa in scena con 2 didascalie e posizioni importate', async () => {
   await assertSucceeds(setDoc(doc(cliente(), 'borse/scena'), borsa({
     inScena: true, ordineScena: 3, ritaglio: 'scontornato', ritaglioSito: 'ocra-frange', fotoSito: 'ocra-frange',
     fuoco: '46% 100%', zoom: 1.1, alt: 'Borsa ocra',
     didascalie: [{ testo: 'Manico|intrecciato', x: 57, y: 5, lato: 'dx', tx: 96, ty: -4, cx: 112, cy: 4 }, { testo: 'Frange', x: 17, y: 79 }]
+  })));
+});
+
+/* Firestore valuta al massimo 1000 espressioni per salvataggio: queste sono le operazioni piu' pesanti del pannello */
+const conPosizioni = (testo, x, y) => ({ testo, x, y, lato: 'dx', tx: 104, ty: 20, cx: 112, cy: 30 });
+const quattroFoto = [1, 2, 3, 4].map(i => ({ id: 'piena-' + i, larga: 1600, alta: 1200 }));
+const importata = () => borsa({
+  nome: 'Borsa importata', colore: 'Bordeaux', descrizione: 'Manico rivestito\nFodera interna', prezzo: 45.5,
+  miniatura: WEBP(121000), inScena: true, ordineScena: 1, ritaglio: 'scontornato',
+  fotoSito: 'importata', ritaglioSito: 'importata', fuoco: '50% 60%', zoom: 1.2, alt: 'Una borsa'
+});
+
+test('importazione: borsa con foto e ritaglio veri, poi le didascalie con le posizioni', async () => {
+  const db = cliente(), w = writeBatch(db);
+  w.set(doc(db, 'foto/importata-1'), { borsa: 'importata', dati: WEBP(340000), larga: 1600, alta: 1200 });
+  w.set(doc(db, 'ritagli/importata'), { dati: WEBP(272000), larga: 800, alta: 700 });
+  w.set(doc(db, 'borse/importata'), importata());
+  await assertSucceeds(w.commit());
+  await assertSucceeds(updateDoc(doc(db, 'borse/importata'), { didascalie: [conPosizioni('Filo dorato', 22, 30), conPosizioni('Bordo intrecciato', 80, 14)] }));
+});
+
+test('borsa importata con 2 didascalie: si modifica senza superare il limite', async () => {
+  await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), 'borse/importata'),
+    { ...importata(), didascalie: [conPosizioni('Filo dorato', 22, 30), conPosizioni('Bordo intrecciato', 80, 14)] }));
+  const db = cliente(), r = doc(db, 'borse/importata');
+  await assertSucceeds(updateDoc(r, { stato: 'altro', statoTesto: 'Ultimo pezzo' }));
+  await assertSucceeds(updateDoc(r, { stato: 'venduta', statoTesto: deleteField() }));
+  await assertSucceeds(updateDoc(r, { foto: quattroFoto, miniatura: WEBP(121000), nome: 'Nuovo nome', prezzo: 50, fotoSito: deleteField(), fuoco: deleteField(), zoom: deleteField(), alt: deleteField() }));
+  await assertSucceeds(updateDoc(r, { didascalie: [conPosizioni('Filo', 20, 30), { testo: 'Bordo', x: 80, y: 14 }] }));
+  await assertSucceeds(updateDoc(r, { ritaglio: 'cornice', ritaglioSito: deleteField(), didascalie: [{ testo: 'Filo', x: 20, y: 30 }], inScena: false }));
+  await assertSucceeds(updateDoc(r, { nascosta: true }));
+  // anche nelle modifiche i valori cambiati restano controllati
+  await assertFails(updateDoc(r, { statoTesto: 'x'.repeat(31), stato: 'altro' }));
+  await assertFails(updateDoc(r, { foto: [...quattroFoto, { id: 'quinta', larga: 1600, alta: 1200 }] }));
+  await assertFails(updateDoc(r, { didascalie: [conPosizioni('Filo', 20, 30), conPosizioni('Bordo', 80, 14), conPosizioni('Terza', 50, 50)] }));
+  await assertFails(updateDoc(r, { didascalie: [{ ...conPosizioni('Filo', 20, 30), tx: 999 }] }));
+  await assertFails(updateDoc(r, { didascalie: [{ testo: 'Filo', x: 20, y: 30, lato: 'dx' }] }));      // posizioni a metà
+  await assertFails(updateDoc(r, { fuoco: 'in alto' }));
+  await assertFails(updateDoc(r, { tipo: 'inesistente' }));
+  await assertFails(updateDoc(r, { prezzo: -1 }));
+  await assertFails(updateDoc(r, { campoNuovo: 1 }));
+  await assertFails(updateDoc(doc(estraneo(), 'borse/importata'), { stato: 'disponibile' }));
+});
+
+test('borsa nuova dal pannello con 4 foto e stato scritto a mano', async () => {
+  await assertSucceeds(setDoc(doc(cliente(), 'borse/nuova'), borsa({
+    foto: quattroFoto, miniatura: WEBP(121000), stato: 'altro', statoTesto: 'Edizione Natale',
+    prezzo: 45.5, descrizione: 'Manico rivestito\nFodera interna', colore: 'Bordeaux'
   })));
 });
 

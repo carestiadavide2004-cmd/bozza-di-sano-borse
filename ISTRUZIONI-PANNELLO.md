@@ -18,6 +18,8 @@ Ogni cosa che salvi compare subito sul sito.
 4. **Descrizione** (se vuoi): una riga per ogni dettaglio, per esempio «Manico intrecciato».
 5. **Prezzo** (se vuoi): solo il numero, per esempio 45 o 45,50. Se lo lasci vuoto, il sito scrive «Prezzo su richiesta».
 6. Scegli lo **stato**: Disponibile, Pezzo unico, Venduta o Su ordinazione.
+   Se ti serve un'altra scritta, tocca **Altro (scrivi tu)** e scrivila (al massimo 30 caratteri), per esempio «Ultimo pezzo» o «Edizione Natale».
+   Le scritte che hai già usato compaiono sotto: toccane una per non riscriverla.
 7. Tocca **Salva**.
 
 Le foto vengono rimpicciolite da sole. La posizione GPS e gli altri dati nascosti della foto vengono tolti.

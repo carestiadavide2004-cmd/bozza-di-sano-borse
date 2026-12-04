@@ -345,6 +345,7 @@ h1 .riga--corsiva { font-style: italic; color: var(--bordeaux); margin-left: .52
   position: absolute; z-index: 4; left: calc(var(--filo-x) + 26px); right: var(--m); bottom: calc(var(--sotto) + 14px);
 }
 .nome-scena h3 { font-size: clamp(1.7rem, 6.8vw, 2.6rem); line-height: 1.04; }
+.nome-scena .stato { margin-bottom: 12px; }
 .vedi { display: inline-flex; align-items: center; min-height: 46px; font-weight: 500; color: var(--bordeaux); }
 
 @media (min-width: 900px) {

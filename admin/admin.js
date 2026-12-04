@@ -29,7 +29,8 @@ const h = (tag, attr = {}, ...figli) => {
   return n;
 };
 
-export const STATI = { 'disponibile': 'Disponibile', 'pezzo-unico': 'Pezzo unico', 'venduta': 'Venduta', 'su-ordinazione': 'Su ordinazione' };
+export const STATI = { 'disponibile': 'Disponibile', 'pezzo-unico': 'Pezzo unico', 'venduta': 'Venduta', 'su-ordinazione': 'Su ordinazione', 'altro': 'Altro' };
+const nomeStato = b => (b.stato === 'altro' ? b.statoTesto || 'Altro' : STATI[b.stato] || b.stato);
 export const MAX_SCENA = 5;
 const perOrdine = campo => (a, b) => ((a[campo] || 0) - (b[campo] || 0)) || String(a.nome).localeCompare(String(b.nome), 'it');
 export const slug = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -230,7 +231,7 @@ function disegnaBorse() {
         h('strong', {}, b.nome),
         h('span', {}, [(tipo(b.tipo) || {}).nome, b.stato === 'venduta' ? null : prezzoTesto(b.prezzo)].filter(Boolean).join(' · ')),
         h('span', { class: 'etichette' },
-          h('span', { class: 'etichetta etichetta--' + b.stato }, STATI[b.stato] || b.stato),
+          h('span', { class: 'etichetta etichetta--' + b.stato }, nomeStato(b)),
           b.nascosta ? h('span', { class: 'etichetta etichetta--nascosta' }, 'Nascosta') : null,
           b.inScena ? h('span', { class: 'etichetta etichetta--scena' }, 'In scena') : null))),
     frecce(D.borse, i, 'borse', 'ordine', b.nome))));
@@ -270,6 +271,8 @@ function apriModulo(id) {
   fBorsa.descrizione.value = b ? b.descrizione : '';
   fBorsa.prezzo.value = b && b.prezzo != null ? String(b.prezzo).replace('.', ',') : '';
   $$('[name="stato"]', fBorsa).forEach(r => { r.checked = r.value === (b ? b.stato : 'disponibile'); });
+  fBorsa.statoTesto.value = b && b.stato === 'altro' ? b.statoTesto || '' : '';
+  mostraStatoAltro();
   fBorsa.visibile.checked = b ? !b.nascosta : true;
   $('[data-elimina-borsa]').hidden = !b;
   errModulo.textContent = '';
@@ -283,6 +286,21 @@ function apriModulo(id) {
   });
 }
 fBorsa.addEventListener('input', () => { sporco = true; });
+
+/* stato scritto a mano: il campo compare solo con "Altro", e sotto ci sono quelli gia' usati */
+function mostraStatoAltro() {
+  const altro = fBorsa.stato.value === 'altro';
+  $('[data-stato-altro]').hidden = !altro;
+  const usati = [...new Set(D.borse.filter(b => b.stato === 'altro' && b.statoTesto).map(b => b.statoTesto.trim()))]
+    .sort((a, b) => a.localeCompare(b, 'it'));
+  $('[data-stati-usati]').hidden = !altro || !usati.length;
+  $('[data-stati-usati-elenco]').replaceChildren(...usati.map(t => h('button', {
+    type: 'button', class: 'suggerimento', 'aria-pressed': String(fBorsa.statoTesto.value.trim() === t),
+    onclick: () => { fBorsa.statoTesto.value = t; sporco = true; mostraStatoAltro(); }
+  }, t)));
+}
+$$('[name="stato"]', fBorsa).forEach(r => r.addEventListener('change', mostraStatoAltro));
+fBorsa.statoTesto.addEventListener('input', () => $$('.suggerimento', fBorsa).forEach(s => s.setAttribute('aria-pressed', String(s.textContent === fBorsa.statoTesto.value.trim()))));
 $('[data-nuova-borsa]').addEventListener('click', () => apriModulo(null));
 
 function disegnaFoto() {
@@ -342,6 +360,8 @@ fBorsa.addEventListener('submit', async e => {
   const prezzo = leggiPrezzo(fBorsa.prezzo.value);
   if (!M.foto.length) { errModulo.textContent = 'Aggiungi almeno una foto.'; return; }
   if (!nome) { errModulo.textContent = 'Scrivi il nome della borsa.'; fBorsa.nome.focus({ preventScroll: true }); return; }
+  const statoTesto = fBorsa.statoTesto.value.trim().replace(/\s+/g, ' ').slice(0, 30);
+  if (fBorsa.stato.value === 'altro' && !statoTesto) { errModulo.textContent = 'Scrivi lo stato nel campo «Il tuo stato», oppure scegline uno dei pulsanti.'; fBorsa.statoTesto.focus({ preventScroll: true }); return; }
   if (Number.isNaN(prezzo)) { errModulo.textContent = 'Il prezzo va scritto solo con numeri, per esempio 45 oppure 45,50.'; return; }
   const bottone = $('[data-salva-borsa]');
   bottone.disabled = true; bottone.textContent = 'Salvo…';
@@ -366,6 +386,7 @@ fBorsa.addEventListener('submit', async e => {
       descrizione: fBorsa.descrizione.value.trim().replace(/\n{2,}/g, '\n'),
       prezzo,
       stato: fBorsa.stato.value,
+      ...(fBorsa.stato.value === 'altro' ? { statoTesto } : {}),
       nascosta: !fBorsa.visibile.checked,
       foto: M.foto.map(f => ({ id: f.id, larga: f.larga, alta: f.alta })),
       miniatura: mini,
@@ -373,6 +394,7 @@ fBorsa.addEventListener('submit', async e => {
     };
     if (o) {
       if (primaCambia) Object.assign(dati, { fotoSito: deleteField(), fuoco: deleteField(), zoom: deleteField(), alt: deleteField() });
+      if (dati.stato !== 'altro') dati.statoTesto = deleteField();
       b.update(rif('borse', id), dati);
     } else {
       b.set(rif('borse', id), {

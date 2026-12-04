@@ -21,10 +21,6 @@ service cloud.firestore {
         ];
     }
 
-    function isNumber(v) {
-      return v is int || v is float;
-    }
-
     // ID corti, solo lettere minuscole, numeri e trattini (compaiono nei link: #borsa-<id>)
     function isId(v) {
       return v is string && v.matches('[a-z0-9-]{1,60}');
@@ -47,74 +43,106 @@ service cloud.firestore {
         && v.matches('data:image/webp;base64,[A-Za-z0-9+/]+={0,2}');
     }
 
-    function isPixels(v) {
-      return v is int && v >= 16 && v <= 4000;
-    }
+    // NB: Firestore valuta al massimo 1000 espressioni per salvataggio.
+    // Per questo i controlli ripetuti (foto, didascalie) sono scritti in forma corta, senza funzioni annidate.
 
-    // Riferimento a una foto grande: { id, larga, alta }
+    // Riferimento a una foto grande: { id, larga, alta } (larga e alta in pixel, da 16 a 4000)
     function isFotoRef(f) {
-      return f is map
-        && f.keys().hasAll(["id", "larga", "alta"])
+      return f is map && f.size() == 3
         && f.keys().hasOnly(["id", "larga", "alta"])
-        && isId(f.id) && isPixels(f.larga) && isPixels(f.alta);
+        && f.id is string && f.id.matches('[a-z0-9-]{1,60}')
+        && f.larga is int && f.larga >= 16 && f.larga <= 4000
+        && f.alta is int && f.alta >= 16 && f.alta <= 4000;
     }
 
     // Didascalia della scena: testo breve e punto toccato sulla foto (in %).
-    // tx, ty, cx, cy, lato: posizione della scritta decisa a mano (solo per le borse importate)
+    // Le borse importate hanno anche la posizione della scritta decisa a mano: tutte e cinque, o nessuna.
     function isDidascalia(d) {
       return d is map
         && d.keys().hasAll(["testo", "x", "y"])
-        && d.keys().hasOnly(["testo", "x", "y", "lato", "tx", "ty", "cx", "cy"])
-        && isText(d.testo, 1, 40)
-        && isNumber(d.x) && d.x >= 0 && d.x <= 100
-        && isNumber(d.y) && d.y >= 0 && d.y <= 100
-        && d.get("lato", "dx") in ["dx", "sx"]
-        && isNumber(d.get("tx", 0)) && d.get("tx", 0) >= -50 && d.get("tx", 0) <= 150
-        && isNumber(d.get("ty", 0)) && d.get("ty", 0) >= -50 && d.get("ty", 0) <= 150
-        && isNumber(d.get("cx", 0)) && d.get("cx", 0) >= -50 && d.get("cx", 0) <= 150
-        && isNumber(d.get("cy", 0)) && d.get("cy", 0) >= -50 && d.get("cy", 0) <= 150;
+        && d.testo is string && d.testo.size() >= 1 && d.testo.size() <= 40
+        && d.x is number && d.x >= 0 && d.x <= 100
+        && d.y is number && d.y >= 0 && d.y <= 100
+        && (d.size() == 3 || isPosizioni(d));
     }
 
+    // lato ("dx"/"sx"), tx e ty (telefono), cx e cy (computer): numeri tra -50 e 150
+    function isPosizioni(d) {
+      return d.size() == 8
+        && d.keys().hasOnly(["testo", "x", "y", "lato", "tx", "ty", "cx", "cy"])
+        && d.lato in ["dx", "sx"]
+        && d.tx is number && d.tx >= -50 && d.tx <= 150
+        && d.ty is number && d.ty >= -50 && d.ty <= 150
+        && d.cx is number && d.cx >= -50 && d.cx <= 150
+        && d.cy is number && d.cy >= -50 && d.cy <= 150;
+    }
+
+    // Una borsa. Firestore valuta al massimo 1000 espressioni per salvataggio: per restare lontani dal limite
+    // i campi sono divisi in gruppi. Quando la borsa NASCE si controlla tutto; quando si MODIFICA si
+    // ricontrollano solo i gruppi in cui qualcosa cambia (il resto era già stato controllato).
     function isBorsa() {
       let b = request.resource.data;
+      let nuova = request.method == "create";
+      let cambiati = nuova ? [] : b.diff(resource.data).affectedKeys();
       return b.keys().hasAll(["nome", "tipo", "colore", "descrizione", "prezzo", "stato", "nascosta", "ordine",
                               "foto", "miniatura", "inScena", "ordineScena", "didascalie"])
         && b.keys().hasOnly(["nome", "tipo", "colore", "descrizione", "prezzo", "stato", "nascosta", "ordine",
-                             "foto", "miniatura", "inScena", "ordineScena", "didascalie", "ritaglio",
+                             "foto", "miniatura", "inScena", "ordineScena", "didascalie", "ritaglio", "statoTesto",
                              "fotoSito", "ritaglioSito", "fuoco", "zoom", "alt", "creata", "modificata"])
-        && isText(b.nome, 1, 80) && b.nome.trim().size() > 0
+        && ((!nuova && !cambiati.hasAny(["nome", "tipo", "colore", "descrizione", "prezzo", "stato", "statoTesto", "nascosta", "ordine"]))
+            || isSchedaBorsa(b))
+        && ((!nuova && !cambiati.hasAny(["foto", "miniatura"])) || isFotoBorsa(b))
+        && ((!nuova && !cambiati.hasAny(["inScena", "ordineScena", "didascalie"])) || isScenaBorsa(b))
+        && ((!nuova && !cambiati.hasAny(["ritaglio", "fotoSito", "ritaglioSito", "fuoco", "zoom", "alt"])) || isExtraBorsa(b))
+        && isOptTime(b, "creata") && isOptTime(b, "modificata");
+    }
+
+    // nome, tipo, colore, descrizione, prezzo, stato, nascosta, ordine
+    function isSchedaBorsa(b) {
+      return isText(b.nome, 1, 80) && b.nome.trim().size() > 0
         // il tipo deve esistere (anche se creato nella stessa operazione)
         && isId(b.tipo) && existsAfter(/databases/$(database)/documents/tipi/$(b.tipo))
         && isText(b.colore, 0, 40)
         && isText(b.descrizione, 0, 400)
         // prezzo in euro, oppure null = "Prezzo su richiesta"
-        && (b.prezzo == null || (isNumber(b.prezzo) && b.prezzo >= 0 && b.prezzo <= 100000))
-        && b.stato in ["disponibile", "pezzo-unico", "venduta", "su-ordinazione"]
+        && (b.prezzo == null || (b.prezzo is number && b.prezzo >= 0 && b.prezzo <= 100000))
+        && b.stato in ["disponibile", "pezzo-unico", "venduta", "su-ordinazione", "altro"]
+        // stato scritto a mano (es. "Ultimo pezzo"): testo fino a 30 caratteri, obbligatorio se lo stato è "altro"
+        && (b.stato == "altro"
+              ? isText(b.get("statoTesto", ""), 1, 30) && b.get("statoTesto", "").trim().size() > 0
+              : isText(b.get("statoTesto", ""), 0, 30))
         && b.nascosta is bool
-        && isNumber(b.ordine) && b.ordine >= 0 && b.ordine <= 100000
-        // da 1 a 4 foto
-        && b.foto is list && b.foto.size() >= 1 && b.foto.size() <= 4
+        && b.ordine is number && b.ordine >= 0 && b.ordine <= 100000;
+    }
+
+    // da 1 a 4 foto, e la miniatura della prima (sotto i 90 KB)
+    function isFotoBorsa(b) {
+      return b.foto is list && b.foto.size() >= 1 && b.foto.size() <= 4
         && isFotoRef(b.foto[0])
         && (b.foto.size() < 2 || isFotoRef(b.foto[1]))
         && (b.foto.size() < 3 || isFotoRef(b.foto[2]))
         && (b.foto.size() < 4 || isFotoRef(b.foto[3]))
-        // miniatura della prima foto (circa 560 px, sotto i 90 KB)
-        && isWebp(b.miniatura, 122000)
-        // scena: massimo 2 didascalie (il massimo di 5 borse in scena lo controlla il pannello)
-        && b.inScena is bool
-        && isNumber(b.ordineScena) && b.ordineScena >= 0 && b.ordineScena <= 100000
+        && isWebp(b.miniatura, 122000);
+    }
+
+    // scena: massimo 2 didascalie (il massimo di 5 borse in scena lo controlla il pannello)
+    function isScenaBorsa(b) {
+      return b.inScena is bool
+        && b.ordineScena is number && b.ordineScena >= 0 && b.ordineScena <= 100000
         && b.didascalie is list && b.didascalie.size() <= 2
         && (b.didascalie.size() < 1 || isDidascalia(b.didascalie[0]))
-        && (b.didascalie.size() < 2 || isDidascalia(b.didascalie[1]))
-        // ritaglio: "scontornato" o "cornice" (il file sta in ritagli/<id della borsa>)
-        && b.get("ritaglio", "") in ["", "scontornato", "cornice"]
-        // foto già presenti nel sito (solo borse importate): nome dei file in assets/img
+        && (b.didascalie.size() < 2 || isDidascalia(b.didascalie[1]));
+    }
+
+    // ritaglio ("scontornato" o "cornice", il file sta in ritagli/<id della borsa>)
+    // e campi delle borse importate: nome dei file già presenti in assets/img, inquadratura, descrizione
+    function isExtraBorsa(b) {
+      return b.get("ritaglio", "") in ["", "scontornato", "cornice"]
         && b.get("fotoSito", "").matches('[a-z0-9-]{0,60}')
         && b.get("ritaglioSito", "").matches('[a-z0-9-]{0,60}')
         && b.get("fuoco", "").matches('([0-9]{1,3}% [0-9]{1,3}%)?')
-        && isNumber(b.get("zoom", 1)) && b.get("zoom", 1) >= 1 && b.get("zoom", 1) <= 2
-        && isText(b.get("alt", ""), 0, 200)
-        && isOptTime(b, "creata") && isOptTime(b, "modificata");
+        && b.get("zoom", 1) is number && b.get("zoom", 1) >= 1 && b.get("zoom", 1) <= 2
+        && isText(b.get("alt", ""), 0, 200);
     }
 
     // ---------- BORSE ----------
@@ -134,7 +162,8 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(["borsa", "dati", "larga", "alta", "modificata"])
         && isId(request.resource.data.borsa)
         && isWebp(request.resource.data.dati, 341400)
-        && isPixels(request.resource.data.larga) && isPixels(request.resource.data.alta)
+        && request.resource.data.larga is int && request.resource.data.larga >= 16 && request.resource.data.larga <= 4000
+        && request.resource.data.alta is int && request.resource.data.alta >= 16 && request.resource.data.alta <= 4000
         && isOptTime(request.resource.data, "modificata");
       allow delete: if isOwner();
     }
@@ -147,7 +176,8 @@ service cloud.firestore {
         && request.resource.data.keys().hasAll(["dati", "larga", "alta"])
         && request.resource.data.keys().hasOnly(["dati", "larga", "alta", "modificata"])
         && isWebp(request.resource.data.dati, 273100)
-        && isPixels(request.resource.data.larga) && isPixels(request.resource.data.alta)
+        && request.resource.data.larga is int && request.resource.data.larga >= 16 && request.resource.data.larga <= 4000
+        && request.resource.data.alta is int && request.resource.data.alta >= 16 && request.resource.data.alta <= 4000
         && isOptTime(request.resource.data, "modificata");
       allow delete: if isOwner();
     }
@@ -160,7 +190,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasAll(["nome", "ordine"])
         && request.resource.data.keys().hasOnly(["nome", "ordine"])
         && isText(request.resource.data.nome, 1, 40) && request.resource.data.nome.trim().size() > 0
-        && isNumber(request.resource.data.ordine)
+        && request.resource.data.ordine is number
         && request.resource.data.ordine >= 0 && request.resource.data.ordine <= 100000;
       allow delete: if isOwner();
     }

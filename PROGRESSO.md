@@ -56,3 +56,10 @@ Prove fatte (tutte sull'emulatore, utenti finti): 10 prove delle regole, prova c
 2. Controllare che in Authentication → Impostazioni → Domini autorizzati ci sia `carestiadavide2004-cmd.github.io`.
 3. Entrare nel pannello e premere «Importa le borse attuali» (scheda Borse, o Contatti in fondo).
 4. Controllare il sito.
+
+## Quinta richiesta: stato personalizzato — fatto
+- [x] «Altro (scrivi tu)» nel pannello, con campo da 30 caratteri e suggerimenti
+- [x] Etichetta sul sito: catalogo, scheda, scena
+- [x] Regole: `statoTesto` + gruppi per il limite delle 1000 espressioni (14 prove sull'emulatore). **Da ripubblicare a mano.**
+- [x] `importa.js`: didascalie in un secondo salvataggio
+- [x] Prova `prova-stato.mjs` (13 controlli giusti), DATI.md, ISTRUZIONI-PANNELLO.md

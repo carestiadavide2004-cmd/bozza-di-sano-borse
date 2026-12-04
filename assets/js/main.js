@@ -83,7 +83,8 @@
   const piuGrande = misure => misure[misure.length - 1];
   const VUOTA = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';   // un puntino trasparente, al posto di una foto non ancora scelta
   const prezzo = b => (b.prezzo && String(b.prezzo).trim()) || 'Prezzo su richiesta';
-  const stato = b => (b.venduta ? 'Venduta' : b.pezzoUnico ? 'Pezzo unico' : b.suOrdinazione ? 'Su ordinazione' : '');
+  const stato = b => (b.venduta ? 'Venduta' : b.pezzoUnico ? 'Pezzo unico' : b.suOrdinazione ? 'Su ordinazione' : b.statoTesto || '');
+  const classeStato = b => 'stato' + (b.venduta ? ' stato--venduta' : b.suOrdinazione ? ' stato--ordine' : '');
 
   /* ---------- CATALOGO ---------- */
   const griglia = $('[data-griglia]');
@@ -112,7 +113,7 @@
     img.width = b.larga; img.height = b.alta;
     img.alt = b.alt || b.nome;
     foto.append(img);
-    if (stato(b)) foto.append(el('span', 'stato' + (b.venduta ? ' stato--venduta' : b.suOrdinazione ? ' stato--ordine' : ''), stato(b)));
+    if (stato(b)) foto.append(el('span', classeStato(b), stato(b)));
     const tag = el('span', 'cartellino');
     tag.style.setProperty('--inclina', pendenze[i % pendenze.length] + 'deg');
     tag.innerHTML = SPAGO + '<span class="occhiello"></span>';
@@ -535,5 +536,5 @@
   /* ---------- ENTRATE DELICATE ---------- */
   osserva($$('[data-entra]'));
 
-  window.SITO_AIUTI = { $, $$, el, srcset, piuGrande, borsa, fermo };
+  window.SITO_AIUTI = { $, $$, el, srcset, piuGrande, borsa, fermo, stato, classeStato };
 })();

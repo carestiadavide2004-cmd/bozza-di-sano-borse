@@ -20,7 +20,8 @@ L'ID è il nome in minuscolo con i trattini (es. `borsa-ocra-frange`). Compare n
 | `colore` | testo (0–40) | Es. "Bordeaux". Vuoto = non compare |
 | `descrizione` | testo (0–400) | Facoltativa. **Una riga per dettaglio**: il sito la mostra come elenco |
 | `prezzo` | numero (0–100000) o `null` | Euro. **`null` = "Prezzo su richiesta"** |
-| `stato` | `"disponibile"` · `"pezzo-unico"` · `"venduta"` · `"su-ordinazione"` | Etichetta sulla foto. Una borsa venduta resta visibile e non mostra il prezzo |
+| `stato` | `"disponibile"` · `"pezzo-unico"` · `"venduta"` · `"su-ordinazione"` · `"altro"` | Etichetta sulla foto. Una borsa venduta resta visibile e non mostra il prezzo |
+| `statoTesto` | testo (1–30) | Solo con `stato: "altro"` (obbligatorio): lo stato scritto a mano, es. "Edizione Natale". Il sito lo mostra come gli altri stati. Con gli altri stati il pannello lo cancella |
 | `nascosta` | sì/no | **`true` = non compare sul sito** e non si può leggere da fuori |
 | `ordine` | numero | Posizione nel catalogo (1, 2, 3…): dal più piccolo |
 | `foto` | lista da 1 a 4 di `{ id, larga, alta }` | Le foto grandi, nell'ordine. `id` = documento in `foto`. La prima è quella del catalogo |
@@ -64,6 +65,19 @@ Un tipo si elimina solo se nessuna borsa lo usa (lo controlla il pannello). Sul 
 |---|---|---|
 | `whatsapp` | solo cifre (8–15) o vuoto | 39 + numero, es. `393516820532`. Vuoto = si usa quello di `config.js` |
 | `instagram` | `https://www.instagram.com/…` o vuoto | Vuoto = il link non compare |
+
+## Il limite delle 1000 espressioni
+
+Firestore controlla al massimo **1000 espressioni per ogni salvataggio**: conta ogni pezzo di ogni regola
+(nomi, numeri, confronti). Se si supera, il salvataggio viene rifiutato come se fosse sbagliato.
+Una foto costa circa 80 espressioni, una didascalia con le posizioni circa 200.
+
+Per questo in `firestore.rules` i campi della borsa sono divisi in gruppi (scheda, foto, scena, extra):
+quando una borsa **nasce** si controlla tutto; quando si **modifica** si ricontrollano solo i gruppi che cambiano.
+E `importa.js` salva le didascalie in un secondo momento.
+
+Prima di aggiungere controlli alle regole, misura il margine:
+`node _strumenti/prove/misura-limite.mjs firestore.rules` (dentro `firebase emulators:exec`, vedi in fondo).
 
 ## Lettura dal sito (REST, senza login)
 

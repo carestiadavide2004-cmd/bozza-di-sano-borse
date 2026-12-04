@@ -84,6 +84,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--b
   display: flex; align-items: center; justify-content: center; min-height: 50px; padding: 6px 10px; border-radius: 12px; text-align: center;
   background: #FFFDF8; box-shadow: inset 0 0 0 1.5px var(--sabbia-scura); font-weight: 500; cursor: pointer; transition: background-color .2s, color .2s;
 }
+.pastiglia-larga { grid-column: 1 / -1; }
 .pastiglie input:checked + span { background: var(--bordeaux); color: var(--lino); box-shadow: none; }
 .pastiglie input:focus-visible + span { outline: 2px solid var(--bordeaux); outline-offset: 3px; }
 
@@ -144,6 +145,11 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--b
 .etichetta--pezzo-unico { background: var(--eucalipto); color: #fff; }
 .etichetta--su-ordinazione { background: var(--oro); color: var(--cacao); }
 .etichetta--nascosta { background: transparent; box-shadow: inset 0 0 0 1px var(--cacao-chiaro); color: var(--cacao-chiaro); }
+.etichetta--altro { background: var(--eucalipto); color: #fff; }
+.suggerimenti { display: grid; gap: 8px; }
+.suggerimenti > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.suggerimento { min-height: 44px; padding: 0 16px; border-radius: 999px; background: #FFFDF8; box-shadow: inset 0 0 0 1.5px var(--sabbia-scura); font-weight: 500; }
+.suggerimento[aria-pressed="true"] { background: var(--cacao); color: var(--lino); box-shadow: none; }
 .etichetta--scena { background: rgba(116, 36, 56, .12); color: var(--bordeaux); }
 .frecce { display: grid; gap: 4px; flex: none; }
 .freccia { width: 44px; height: 44px; border-radius: 10px; font-size: 1.2rem; background: var(--intonaco); }

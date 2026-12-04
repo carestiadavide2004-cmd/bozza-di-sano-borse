@@ -112,6 +112,7 @@
         prezzo: typeof d.prezzo === 'number' ? euro(d.prezzo) : '',
         stato: d.stato,
         pezzoUnico: d.stato === 'pezzo-unico', venduta: d.stato === 'venduta', suOrdinazione: d.stato === 'su-ordinazione',
+        statoTesto: d.stato === 'altro' ? String(d.statoTesto || '').trim().slice(0, 30) : '',
         foto: loc ? loc.foto : null, misure: loc ? loc.misure : null,
         larga: loc ? loc.larga : f0.larga, alta: loc ? loc.alta : f0.alta,
         mini: d.miniatura, fotoDoc: d.foto,

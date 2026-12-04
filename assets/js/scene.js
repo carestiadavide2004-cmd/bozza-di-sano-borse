@@ -6,7 +6,7 @@
 (() => {
   const S = window.SITO, A = window.SITO_AIUTI;
   if (!S || !A) return;
-  const { $, $$, el, srcset, piuGrande, borsa, fermo } = A;
+  const { $, $$, el, srcset, piuGrande, borsa, fermo, stato, classeStato } = A;
   const conGsap = !!(window.gsap && window.ScrollTrigger);
   const muovi = conGsap && !fermo;
   if (!muovi) document.documentElement.classList.add('statico');
@@ -179,6 +179,7 @@
     corpo.append(ombra, gira, note);
 
     const nome = el('div', 'nome-scena');
+    if (b && stato(b)) nome.append(el('p', classeStato(b), stato(b)));   // la stessa etichetta del catalogo
     nome.append(el('h3', '', b ? b.nome : ''));
     if (b) {
       const v = el('a', 'vedi', 'Guardala da vicino');
@@ -189,7 +190,7 @@
     contenitore.append(art);
     return { art, corpo, ombra, gira, buio, note, didascalie, nome, vis: null };
   });
-  const firma = () => JSON.stringify(S.scena.map(s => [s.borsa, s.ritaglio, (s.src || '').length, s.didascalie, (borsa(s.borsa) || {}).nome]));
+  const firma = () => JSON.stringify(S.scena.map(s => [s.borsa, s.ritaglio, (s.src || '').length, s.didascalie, (borsa(s.borsa) || {}).nome, borsa(s.borsa) ? stato(borsa(s.borsa)) : '']));
   let firmaOra = '';
   const preparaPosti = () => {
     firmaOra = firma();
