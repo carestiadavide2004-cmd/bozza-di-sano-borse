@@ -1,0 +1,7 @@
+# Foto originali della cliente: restano solo su questo computer
+foto-cliente/
+
+# Screenshot e file di prova
+_controllo/
+node_modules/
+.DS_Store
